@@ -1,0 +1,5 @@
+# Yosys: Si-32 FPGA build for ECP5 (ULX3S). Run from the repo root.
+read_verilog -defer hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/fpga/si32_fpga_soc.v hw/fpga/si32_pll.v hw/fpga/top_ulx3s.v
+chparam -set INIT "build/fpga/hello.hex32" top_ulx3s
+synth_ecp5 -top top_ulx3s -json build/fpga/si32_ulx3s.json
+tee -o build/fpga/yosys-ecp5-stat.txt stat

@@ -1,0 +1,2 @@
+PASS hello HALTED clocks=17003
+PASS print HALTED clocks=3643

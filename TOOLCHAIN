@@ -1,0 +1,20 @@
+# Pinned toolchain. scripts/setup-tools.sh downloads these and checks the sha256.
+OSS_CAD_SUITE_TAG=2026-11-15
+OSS_CAD_SUITE_FILE=oss-cad-suite-linux-x64-20261115.tgz
+OSS_CAD_SUITE_SHA256=e4c4d05fe9c74f7f5c2393679a4878834319f20bb6d68e3d41881c7024a4642c
+# reported versions inside that bundle:
+#   Yosys 0.71+34 (git sha1 e419c4eef)
+#   nextpnr-0.11.1-92-g5e2718b6
+#   Verilator 5.055 devel rev v5.054-279-gb93de85bf
+XPACK_RISCV_GCC_TAG=v15.2.0-1
+XPACK_RISCV_GCC_FILE=xpack-riscv-none-elf-gcc-15.2.0-1-linux-x64.tar.gz
+XPACK_RISCV_GCC_SHA256=aaaa8060c914851a3e5ee1ba82cc3d6f80972f90638a05c6e823a37557a33758
+RISCV_TESTS_COMMIT=3df703cd52d5f0d8224e3c50bf03c6cb70efff98
+# SkyWater sky130_fd_sc_hd typical-corner liberty, from OpenROAD-flow-scripts
+ORFS_COMMIT=b5dceb3c08fd30c9a1c5c0587bc6a57e0392080a
+SKY130_HD_LIB_SHA256=ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9
+NODE_VERSION=24
+PLAYWRIGHT_VERSION=1.65.1
+# nextpnr placement seed and threads (determinism)
+NEXTPNR_SEED=1
+NEXTPNR_THREADS=1

@@ -1,0 +1,88 @@
+{
+  "mutants": 300,
+  "detected": 267,
+  "rate": 0.89,
+  "programsPerMutant": 8,
+  "missedSample": [
+    {
+      "gate": 9509,
+      "side": "A"
+    },
+    {
+      "gate": 10090,
+      "side": "B"
+    },
+    {
+      "gate": 10098,
+      "side": "B"
+    },
+    {
+      "gate": 7756,
+      "side": "A"
+    },
+    {
+      "gate": 11838,
+      "side": "B"
+    },
+    {
+      "gate": 11853,
+      "side": "B"
+    },
+    {
+      "gate": 14510,
+      "side": "B"
+    },
+    {
+      "gate": 3286,
+      "side": "A"
+    },
+    {
+      "gate": 14435,
+      "side": "B"
+    },
+    {
+      "gate": 14558,
+      "side": "A"
+    },
+    {
+      "gate": 14127,
+      "side": "A"
+    },
+    {
+      "gate": 10836,
+      "side": "A"
+    },
+    {
+      "gate": 10054,
+      "side": "B"
+    },
+    {
+      "gate": 14478,
+      "side": "B"
+    },
+    {
+      "gate": 14393,
+      "side": "B"
+    },
+    {
+      "gate": 3320,
+      "side": "B"
+    },
+    {
+      "gate": 16055,
+      "side": "A"
+    },
+    {
+      "gate": 16786,
+      "side": "A"
+    },
+    {
+      "gate": 6338,
+      "side": "B"
+    },
+    {
+      "gate": 14107,
+      "side": "B"
+    }
+  ]
+}

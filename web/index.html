@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Si-32 Gate-Level CPU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&family=Martian+Mono:wdth,wght@75..112.5,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: the live die is the hero; below it a bench (controls, I/O, registers), then anatomy and source. One column, quiet chrome, gold = logic 1 */
+  --bg:#e7e9ec;
+  --surface:#f6f7f9;
+  --ink:#0f1216;
+  --muted:#59616c;
+  --line:#d0d5dc;
+  --accent:#8a6100;
+  --ok:#2b7a3d;
+  --bad:#c0352b;
+  --display:"Martian Mono",ui-monospace,Menlo,monospace;
+  --body:"Atkinson Hyperlegible","Helvetica Neue",Arial,sans-serif;
+  --code:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0d10; --surface:#13171c; --ink:#e5e8ec; --muted:#8a939f; --line:#242b34; --accent:#f2b632; --ok:#5cc27a; --bad:#ff7b6e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0d10; --surface:#13171c; --ink:#e5e8ec; --muted:#8a939f; --line:#242b34; --accent:#f2b632; --ok:#5cc27a; --bad:#ff7b6e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:26px 16px 64px;display:flex;flex-direction:column;gap:28px}
+.kicker{font-family:var(--display);font-size:11px;font-stretch:87.5%;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-stretch:112.5%;font-size:clamp(56px,15vw,120px);line-height:.9;margin:6px 0 0;letter-spacing:-.04em}
+h1 .dot{color:var(--accent)}
+.thesis{font-size:clamp(17px,2.6vw,20px);max-width:58ch;margin:12px 0 0;text-wrap:balance}
+.thesis b{font-family:var(--display);font-weight:600;font-size:.88em;font-stretch:100%}
+h2{font-family:var(--display);font-weight:600;font-stretch:100%;font-size:18px;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:13px;margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+section{display:flex;flex-direction:column;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+
+/* die */
+.die-wrap{background:#0b0e12;border-radius:12px;padding:10px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.6)}
+#die{display:block;width:100%;aspect-ratio:1.5/1;border-radius:6px}
+@media (max-width:560px){#die{aspect-ratio:1/1.05}}
+.die-cap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 4px 2px;font-family:var(--code);font-size:12px;color:#9aa5b1}
+.die-cap i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--surface);padding:11px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.stat .k{font-size:12.5px;color:var(--muted)}
+.stat .v{font-family:var(--display);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .s{font-family:var(--code);font-size:11.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--code);font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)} .pill.idle{color:var(--muted)}
+
+/* bench */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer;min-width:84px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font-family:var(--code);font-size:12.5px;padding:7px 11px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#111}}
+.lbl{font-size:12.5px;color:var(--muted)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.io{display:grid;grid-template-columns:1fr auto;gap:14px}
+@media (max-width:620px){.io{grid-template-columns:1fr}}
+.term{background:#0b0e12;color:#d8dee6;border-radius:8px;padding:10px 12px;font-family:var(--code);font-size:12.5px;line-height:1.5;height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+.term .cursor{display:inline-block;width:7px;height:13px;background:#f2b632;vertical-align:-2px;margin-left:1px}
+.fbbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#fb{width:220px;height:220px;image-rendering:pixelated;border-radius:8px;background:#0b1020;display:block}
+@media (max-width:620px){#fb{width:100%;height:auto;aspect-ratio:1}.fbbox{align-items:stretch}}
+.cap{font-family:var(--code);font-size:11.5px;color:var(--muted)}
+
+.now{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--code);font-size:13px;font-variant-numeric:tabular-nums}
+.now b{font-weight:500}
+.listing{font-family:var(--code);font-size:12.5px;background:var(--bg);border-radius:8px;padding:8px 0;margin:0;overflow-x:auto}
+.listing div{padding:1px 12px;white-space:pre;color:var(--muted)}
+.listing div.cur{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+.listing .ln{display:inline-block;width:3.2em;opacity:.6}
+
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media (max-width:620px){.regs{grid-template-columns:repeat(2,1fr)}}
+.reg{background:var(--surface);padding:5px 9px;font-family:var(--code);font-size:12px;display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;transition:background .4s}
+.reg .n{color:var(--muted)}
+.reg.hot{background:color-mix(in srgb,var(--accent) 22%,var(--surface));transition:none}
+
+textarea{width:100%;min-height:300px;resize:vertical;font-family:var(--code);font-size:13px;line-height:1.5;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:4}
+.errs{font-family:var(--code);font-size:12.5px;color:var(--bad);margin:0;padding-left:18px}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 26px;font-size:14px}
+.ref code{font-family:var(--code);font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+td,th{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:400;color:var(--muted);font-size:12.5px}
+td.num{text-align:right;font-family:var(--code);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+
+.ladder{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rung{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto auto;gap:12px;align-items:center;padding:9px 14px;background:var(--surface);border-top:1px solid var(--line)}
+.rung:first-child{border-top:0}
+.rung .nm{font-family:var(--display);font-weight:600;font-size:13.5px}
+.rung .ds{font-size:13.5px;color:var(--muted)}
+.rung .ct{font-family:var(--code);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rung button{font-family:var(--code);font-size:12px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.rung.top{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+@media (max-width:620px){.rung{grid-template-columns:1fr auto auto}.rung .ds{display:none}}
+.schem{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+#fa{display:block;width:100%;min-width:580px;aspect-ratio:730/262}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg{font-family:var(--code);font-size:13px;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-width:74px}
+.tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+:root[data-theme="dark"] .tg[aria-pressed="true"]{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg[aria-pressed="true"]{color:#111}}
+pre.code{margin:0;background:#0b0e12;color:#d8dee6;border-radius:10px;padding:14px;font-family:var(--code);font-size:12.5px;line-height:1.55;max-height:460px;overflow:auto;white-space:pre}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;font-size:14.5px}
+.notes p{color:var(--muted)}
+.notes h3{margin-bottom:3px}
+@media (prefers-reduced-motion: reduce){.reg{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Gate-level processor · RISC-V RV32I + MUL · running in this page</div>
+  <h1>Si<span class="dot">-</span>32</h1>
+  <p class="thesis">A 32-bit RISC-V processor wired from <b id="h-gates">18,237</b> NAND gates and <b id="h-ffs">1,024</b> flip-flops. Each clock tick evaluates every gate. The picture below is the chip itself: each dot is one gate, and it lights up when its output is 1.</p>
+</header>
+
+<section aria-label="Die">
+  <div class="die-wrap">
+    <canvas id="die" aria-label="Live map of every gate and flip-flop on the chip, grouped by functional block"></canvas>
+    <div class="die-cap">
+      <span><i style="background:#f2b632"></i>gate output = 1</span>
+      <span><i style="background:#232c37"></i>gate output = 0</span>
+      <span><i style="background:#6fc8ff"></i>flip-flop holding 1</span>
+      <span>area ∝ cell count</span>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="panel" aria-labelledby="bench-h">
+  <div class="head">
+    <h2 id="bench-h">Bench</h2>
+    <span class="pill idle" id="verify">lockstep check idle</span>
+  </div>
+  <div class="chips" id="progs" role="group" aria-label="Programs"></div>
+  <div class="controls">
+    <button class="btn" id="run">Pause</button>
+    <button class="btn ghost" id="step">Step 1 cycle</button>
+    <button class="btn ghost" id="reset">Reset</button>
+    <span class="lbl">Clock</span>
+    <div class="seg" id="clock" role="group" aria-label="Clock speed"></div>
+  </div>
+  <div class="io">
+    <div><pre class="term" id="console" aria-live="off"></pre><div class="cap">UART console</div></div>
+    <div class="fbbox"><canvas id="fb" width="64" height="64" aria-label="64 by 64 framebuffer"></canvas><div class="cap">framebuffer 0x10000 · 64×64</div></div>
+  </div>
+  <div class="now" id="now"></div>
+  <div class="listing" id="listing" aria-label="Program listing around the program counter"></div>
+  <div class="head"><h3>Registers</h3><div class="seg" id="radix" role="group" aria-label="Register number format"><button aria-pressed="true" data-r="hex">hex</button><button aria-pressed="false" data-r="dec">dec</button></div></div>
+  <div class="regs" id="regs"></div>
+</section>
+
+<section class="panel" aria-labelledby="ed-h">
+  <div class="head">
+    <h2 id="ed-h">Program it</h2>
+    <button class="btn" id="asm">Assemble and run</button>
+  </div>
+  <p class="small muted">Write RISC-V assembly; the built-in assembler turns it into machine code and loads it at address 0. End with <code>ebreak</code> to stop the clock.</p>
+  <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly source"></textarea>
+  <ul class="errs" id="errs"></ul>
+  <div class="ref">
+    <div><h3>Instructions</h3><p class="muted"><code>lui auipc jal jalr beq bne blt bge bltu bgeu lb lh lw lbu lhu sb sh sw addi slti sltiu xori ori andi slli srli srai add sub sll slt sltu xor srl sra or and mul ebreak</code></p></div>
+    <div><h3>Pseudo-instructions</h3><p class="muted"><code>li la mv j call ret nop not neg seqz snez jr beqz bnez bgt ble bgtu bleu</code> and <code>.equ .word .half .byte .string .zero .align</code></p></div>
+    <div><h3>Memory map</h3><p class="muted"><code>0x00000</code> 64 KiB RAM · <code>0x10000</code> framebuffer, one byte per pixel (16 colours) · <code>0x1F000</code> UART, store a byte to print it · <code>0x1F004</code> store a word to print it in decimal · <code>0x1F008</code> load the cycle counter</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="blk-h">
+  <div class="head"><h2 id="blk-h">Floorplan</h2><span class="lbl">activity = share of the block's gates that changed state during the last frame</span></div>
+  <table aria-label="Gate count and live activity by block">
+    <thead><tr><th>Block</th><th class="num">Gates</th><th class="num">Flip-flops</th><th style="width:30%">Activity</th></tr></thead>
+    <tbody id="blocks"></tbody>
+  </table>
+</section>
+
+<section aria-labelledby="lad-h">
+  <div class="head"><h2 id="lad-h">From one gate up</h2></div>
+  <p class="small muted">Everything is composed from the same two-input NAND. These counts come from building each part on its own with the page's generator code.</p>
+  <div class="ladder" id="ladder"></div>
+  <h3>A full adder, live</h3>
+  <p class="small muted">Nine NAND gates add three bits. It is drawn from the same function the chip calls 560 times, in the ALU adder, the multiplier and the branch-target adder. Toggle the inputs.</p>
+  <div class="toggles" id="fa-tg">
+    <button class="tg" data-k="a" aria-pressed="true">A = 1</button>
+    <button class="tg" data-k="b" aria-pressed="false">B = 0</button>
+    <button class="tg" data-k="c" aria-pressed="true">Cin = 1</button>
+    <span class="now" id="fa-out"></span>
+  </div>
+  <div class="schem"><canvas id="fa" aria-label="Full adder schematic built from nine NAND gates"></canvas></div>
+</section>
+
+<section aria-labelledby="code-h">
+  <div class="head"><h2 id="code-h">The code that wires it</h2></div>
+  <p class="small muted">This is the generator running on this page, shown as-is. Calling <code>buildCPU()</code> produces the netlist simulated above.</p>
+  <div class="chips" id="code-tabs" role="group" aria-label="Source to show"></div>
+  <pre class="code" id="code"></pre>
+</section>
+
+<section aria-labelledby="notes-h">
+  <h2 id="notes-h">What is real, and what is modelled</h2>
+  <div class="notes">
+    <div><h3>Logic</h3><p>Every logic operation is a two-input NAND evaluated each cycle. Constant inputs and duplicate gates are folded away during construction, as a synthesis tool would do.</p></div>
+    <div><h3>Storage</h3><p>The 1,024 flip-flops (31 registers × 32 bits plus the program counter) are simulated as clocked cells. Each one stands for a six-NAND edge-triggered flip-flop.</p></div>
+    <div><h3>Memory</h3><p>RAM, the framebuffer and the I/O ports sit off-chip on the bus as a behavioural model, the way a separate RAM chip would. The CPU drives address, data and byte-enable pins.</p></div>
+    <div><h3>Design</h3><p>Single-cycle: one instruction per clock. The adders are ripple-carry. There is no pipeline, cache, interrupts, CSRs, divide or MULH, and misaligned loads and stores are not supported.</p></div>
+    <div><h3>Verification</h3><p>An independent reference model executes the same program in lockstep, and the program counter is compared every cycle and all registers every 64 cycles. Offline, 60 randomised programs (28,492 instructions) and the four demos matched register for register and byte for byte in memory.</p></div>
+    <div><h3>Scale</h3><p id="scale"></p></div>
+  </div>
+</section>
+
+</div>
+
+<script src="si32-core.js"></script>
+<script src="programs.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

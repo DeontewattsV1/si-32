@@ -1,0 +1,86 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit-lockstep:
+    name: Node lockstep (counts, demos, 60 random programs, mutants)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: mkdir -p results && node tools/si32.js all > results/node-all.json
+      - run: node -e 'const d=require("./results/node-all.json");console.log(JSON.stringify({gates:d.stats.nand2,ffs:d.stats.dff,demos:d.demos.map(x=>[x.id,x.instructions,x.lockstep]),random:[d.random.passed,d.random.programs,d.random.totalInstructions],bench:d.bench}))'
+      - run: node tools/mutants.js 300 7 > results/mutants.json && head -5 results/mutants.json
+      - uses: actions/upload-artifact@v4
+        with: { name: node-results, path: results/ }
+
+  web:
+    name: Page in headless Chromium
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p results && node tests/web/pages.test.js | tee results/web-test.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: web-results, path: results/ }
+
+  verilator:
+    name: Verilog export, lint, Verilator lockstep, riscv-tests, FPGA-wrapper sim
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Pinned toolchain (sha256-checked)
+        run: |
+          scripts/setup-tools.sh cad > /tmp/env.sh
+          scripts/setup-tools.sh riscv >> /tmp/env.sh
+          cat /tmp/env.sh
+      - run: source /tmp/env.sh && verilator --version && yosys -V && riscv-none-elf-gcc --version | head -1
+      - run: source /tmp/env.sh && make check-export lint
+      - run: source /tmp/env.sh && make lockstep
+      - run: source /tmp/env.sh && make riscv-tests
+      - run: source /tmp/env.sh && make fpga-sim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: verilator-results, path: results/ }
+
+  synth:
+    name: Yosys/nextpnr ECP5 bitstream (built twice), sky130 map, equivalence
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: scripts/setup-tools.sh cad > /tmp/env.sh && scripts/setup-tools.sh sky130
+      - name: Reproducible build (two clean builds must match)
+        run: source /tmp/env.sh && make repro
+      - name: Cross-machine check against the committed bitstream hash
+        run: |
+          grep si32_ulx3s.bit build/repro-a.sha
+          diff <(grep si32_ulx3s.bit build/repro-a.sha) hw/fpga/bitstream.sha256
+      - run: grep -E "Max frequency" build/repro-a/nextpnr.log | tail -1 && grep -A30 "Device utilisation" build/repro-a/nextpnr.log | grep -E "TRELLIS_COMB|TRELLIS_FF|DP16KD"
+      - run: source /tmp/env.sh && make sky130 equiv
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          cp -r results out/ || true
+          cp build/repro-a/si32_ulx3s.bit build/repro-a/nextpnr.log build/repro-a/nextpnr-report.json build/repro-a/yosys-ecp5-stat.txt build/repro-a.sha build/repro-b.sha out/ || true
+          cp build/sky130/sky130-area.txt build/sky130/si32_core_sky130.v out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: synth-results, path: out/ }

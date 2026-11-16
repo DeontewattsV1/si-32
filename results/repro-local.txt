@@ -1,0 +1,9 @@
+Two clean builds on the box (2026-11-16, America/Los_Angeles), pinned toolchain, seed 1, 1 thread:
+build A:
+b81527538a7489ae88f5e10fd66a73d7955a57c288e558bfb2802109e47528cb  si32_ulx3s.bit
+5e687956b9d70ffaf6d52ac9d136e1cde49981b483095305a5c04c53e62ff5e1  si32_ulx3s.json
+41dcc9013e9b0d44fbfab03609e4d5a1ee7cd11e95bff7d5e15f0ddcb311aa1e  si32_ulx3s.config
+build B:
+b81527538a7489ae88f5e10fd66a73d7955a57c288e558bfb2802109e47528cb  si32_ulx3s.bit
+5e687956b9d70ffaf6d52ac9d136e1cde49981b483095305a5c04c53e62ff5e1  si32_ulx3s.json
+41dcc9013e9b0d44fbfab03609e4d5a1ee7cd11e95bff7d5e15f0ddcb311aa1e  si32_ulx3s.config

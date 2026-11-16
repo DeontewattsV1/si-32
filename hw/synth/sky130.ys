@@ -1,0 +1,11 @@
+# Yosys: map the Si-32 core (gates + flip-flops only; RAM is off-chip) to the
+# SkyWater sky130_fd_sc_hd standard-cell library, typical corner. Run from repo root
+# with the liberty file at build/sky130/sky130_fd_sc_hd__tt_025C_1v80.lib.
+read_verilog hw/rtl/si32_cells.v hw/rtl/si32_core.v
+hierarchy -top si32_core
+synth -flatten -top si32_core
+dfflibmap -liberty build/sky130/sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty build/sky130/sky130_fd_sc_hd__tt_025C_1v80.lib -dont_use *lpflow* -dont_use *probe*
+opt_clean -purge
+tee -o build/sky130/sky130-area.txt stat -liberty build/sky130/sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr build/sky130/si32_core_sky130.v

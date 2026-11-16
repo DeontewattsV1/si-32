@@ -1,0 +1,13 @@
+{
+  "name": "si-32",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Si-32: a RISC-V (RV32I + MUL) CPU built from NAND gates, with a verifiable hardware path",
+  "scripts": {
+    "test": "node tools/si32.js all > /dev/null",
+    "test:web": "node tests/web/pages.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

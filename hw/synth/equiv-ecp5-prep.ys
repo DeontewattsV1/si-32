@@ -1,0 +1,14 @@
+# ECP5 mapping of the core alone (same synth_ecp5 command as the bitstream build),
+# then read back with Yosys' ECP5 simulation models and flatten to plain logic
+# for ABC dsec against the exported netlist.
+read_verilog hw/rtl/si32_cells.v hw/rtl/si32_core.v
+synth_ecp5 -top si32_core
+tee -o build/equiv/ecp5-core-stat.txt stat
+write_verilog -noattr build/equiv/si32_core_ecp5.v
+design -reset
+read_verilog -lib +/ecp5/cells_bb.v
+read_verilog -overwrite +/ecp5/cells_sim.v
+read_verilog build/equiv/si32_core_ecp5.v
+hierarchy -top si32_core
+proc; flatten; opt -fast; techmap; dffunmap; opt_clean
+write_blif build/equiv/gate_ecp5.blif

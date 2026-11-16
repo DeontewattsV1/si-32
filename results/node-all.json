@@ -1,0 +1,441 @@
+{
+  "stats": {
+    "nand2": 18237,
+    "dff": 1024,
+    "inputs": 64,
+    "nets": 19327,
+    "buildMs": 17,
+    "gatesPerBlock": {
+      "Instruction decoder": 97,
+      "Immediate generator": 224,
+      "Register file": 8991,
+      "ALU operand select": 258,
+      "Adder & comparator": 519,
+      "Barrel shifter": 655,
+      "Logic unit": 219,
+      "Multiplier": 5395,
+      "ALU result mux": 612,
+      "Load/store unit": 331,
+      "PC & branch unit": 734,
+      "Writeback": 202
+    },
+    "ffPerBlock": {
+      "Program counter": 32,
+      "Register file": 992
+    },
+    "transistorEstimate": 97524
+  },
+  "demos": [
+    {
+      "id": "hello",
+      "instructions": 495,
+      "halted": true,
+      "lockstep": "PASS",
+      "ms": 18,
+      "out": "Hello from a CPU made of NAND gates.\nFibonacci: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 \n",
+      "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "id": "primes",
+      "instructions": 13036,
+      "halted": true,
+      "lockstep": "PASS",
+      "ms": 345,
+      "out": "2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97 101 103 107 109 113 127 131 137 139 149 151 157 163 167 173 179 181 191 193 197 199 211 223 227 229 233 239 241 251 257 263 269 271 277 281 283 293 307 311 313 317 331 337 347 349 353 359 367 373 379 383 389 397 401 409 419 421 431 433 439 443 449 457 461 463 467 479 487 491 499 503 509 521 523 541 547 557 563 569 571 577 587 593 599 601 607 613 617 619 631 641 643 647 653 659 661 673 677 683 691 701 709 719 727 733 739 743 751 757 761 769 773 787 797 809 811 821 823 827 829 839 853 857 859 863 877 881 883 887 907 911 919 929 937 941 947 953 967 971 977 983 991 997 \nPrimes below 1000: 168\n",
+      "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "id": "fact",
+      "instructions": 401,
+      "halted": true,
+      "lockstep": "PASS",
+      "ms": 15,
+      "out": "1! = 1\n2! = 2\n3! = 6\n4! = 24\n5! = 120\n6! = 720\n7! = 5040\n8! = 40320\n9! = 362880\n10! = 3628800\n11! = 39916800\n12! = 479001600\n",
+      "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "id": "mandel",
+      "instructions": 368470,
+      "halted": true,
+      "lockstep": "PASS",
+      "ms": 10379,
+      "out": "",
+      "framebufferSha256": "818254d776b491b10cc4fadaa4dbde33bee67655b09d9c99b92710e906c508f0"
+    }
+  ],
+  "random": {
+    "programs": 60,
+    "passed": 60,
+    "totalInstructions": 73208,
+    "results": [
+      {
+        "seed": 1,
+        "instructions": 848,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 2,
+        "instructions": 1515,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 3,
+        "instructions": 1387,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 4,
+        "instructions": 1204,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 5,
+        "instructions": 1527,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 6,
+        "instructions": 1430,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 7,
+        "instructions": 1096,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 8,
+        "instructions": 881,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 9,
+        "instructions": 1581,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 10,
+        "instructions": 827,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 11,
+        "instructions": 1213,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 12,
+        "instructions": 1071,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 13,
+        "instructions": 904,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 14,
+        "instructions": 1177,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 15,
+        "instructions": 1044,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 16,
+        "instructions": 1393,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 17,
+        "instructions": 1204,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 18,
+        "instructions": 1555,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 19,
+        "instructions": 1358,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 20,
+        "instructions": 1034,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 21,
+        "instructions": 1197,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 22,
+        "instructions": 1384,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 23,
+        "instructions": 1433,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 24,
+        "instructions": 1016,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 25,
+        "instructions": 1454,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 26,
+        "instructions": 1659,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 27,
+        "instructions": 1090,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 28,
+        "instructions": 1289,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 29,
+        "instructions": 1222,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 30,
+        "instructions": 1000,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 31,
+        "instructions": 1064,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 32,
+        "instructions": 1331,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 33,
+        "instructions": 1088,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 34,
+        "instructions": 1368,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 35,
+        "instructions": 1278,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 36,
+        "instructions": 1187,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 37,
+        "instructions": 1156,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 38,
+        "instructions": 1670,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 39,
+        "instructions": 1144,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 40,
+        "instructions": 1495,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 41,
+        "instructions": 926,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 42,
+        "instructions": 1134,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 43,
+        "instructions": 1284,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 44,
+        "instructions": 784,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 45,
+        "instructions": 1223,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 46,
+        "instructions": 1367,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 47,
+        "instructions": 1426,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 48,
+        "instructions": 1046,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 49,
+        "instructions": 1200,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 50,
+        "instructions": 931,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 51,
+        "instructions": 1253,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 52,
+        "instructions": 1548,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 53,
+        "instructions": 1054,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 54,
+        "instructions": 1353,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 55,
+        "instructions": 1353,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 56,
+        "instructions": 1211,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 57,
+        "instructions": 1099,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 58,
+        "instructions": 1307,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 59,
+        "instructions": 1197,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 60,
+        "instructions": 738,
+        "halted": true,
+        "lockstep": "PASS"
+      }
+    ]
+  },
+  "bench": {
+    "program": "mandel",
+    "instructions": 368470,
+    "seconds": 10.156,
+    "instrPerSec": 36281,
+    "gateEvalsPerSec": 661658184,
+    "node": "v24.22.1"
+  }
+}

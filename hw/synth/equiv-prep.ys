@@ -1,0 +1,12 @@
+# Write gold (exported NAND netlist) and gate (sky130 netlist) as BLIF with
+# plain latches, for ABC's combinational/sequential equivalence checkers.
+read_verilog hw/rtl/si32_cells.v hw/rtl/si32_core.v
+hierarchy -top si32_core
+proc; flatten; opt_clean; dffunmap; techmap; opt_clean
+write_blif build/equiv/gold.blif
+design -reset
+read_liberty -ignore_miss_func build/sky130/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_verilog build/sky130/si32_core_sky130.v
+hierarchy -top si32_core
+proc; flatten; opt_clean; dffunmap; techmap; opt_clean
+write_blif build/equiv/gate_sky130.blif

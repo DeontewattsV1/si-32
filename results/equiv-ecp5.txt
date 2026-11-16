@@ -1,0 +1,15 @@
+======== ABC command line "dsec -v build/equiv/gold.blif build/equiv/gate_ecp5.blif"
+Warning: Constant-0 drivers added to 3149 non-driven nets in network "si32_core":
+f660.q_LUT4_B.s2[1], f660.q_LUT4_B.s2[3], f660.q_LUT4_B.s3[1], f660.q_LUT4_B.s3[3] ...
+Original miter:       Latches =  2048. Nodes =  78902.
+Sequential cleanup:   Latches =  2047. Nodes =  78863. Time =     0.01 sec
+Forward retiming:     Latches =  2122. Nodes =  78863. Time =     0.02 sec
+Latch-corr (I=  3):   Latches =  2121. Nodes =  78844. Time =    26.14 sec
+Fraiging:             Latches =  2121. Nodes =  67259. Time =     1.06 sec
+Min-reg retiming:     Latches =  2046. Nodes =  67259. Time =     0.05 sec
+K-step (K= 1,I=  3):  Latches =     0. Nodes =      0. Time =     6.27 sec
+Networks are equivalent.  Time =    33.56 sec
+
+real	0m34.487s
+user	0m34.325s
+sys	0m0.158s

@@ -1,0 +1,352 @@
+[
+  {
+    "test": "rv32ui-p-add",
+    "instructions": 427,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-addi",
+    "instructions": 204,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-and",
+    "instructions": 447,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-andi",
+    "instructions": 160,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-auipc",
+    "instructions": 21,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-beq",
+    "instructions": 253,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-bge",
+    "instructions": 271,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-bgeu",
+    "instructions": 296,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-blt",
+    "instructions": 253,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-bltu",
+    "instructions": 278,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-bne",
+    "instructions": 253,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-fence_i",
+    "instructions": 261,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-jal",
+    "instructions": 17,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-jalr",
+    "instructions": 77,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lb",
+    "instructions": 215,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lbu",
+    "instructions": 215,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-ld_st",
+    "instructions": 925,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lh",
+    "instructions": 231,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lhu",
+    "instructions": 240,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lui",
+    "instructions": 27,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-lw",
+    "instructions": 245,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-ma_data",
+    "instructions": 18,
+    "reference": "FAIL(test 3)",
+    "gateJS": "FAIL(test 3)",
+    "verilator": "FAIL(test 3)"
+  },
+  {
+    "test": "rv32ui-p-or",
+    "instructions": 450,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-ori",
+    "instructions": 167,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sb",
+    "instructions": 416,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sh",
+    "instructions": 469,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-simple",
+    "instructions": 3,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sll",
+    "instructions": 455,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-slli",
+    "instructions": 203,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-slt",
+    "instructions": 421,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-slti",
+    "instructions": 199,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sltiu",
+    "instructions": 199,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sltu",
+    "instructions": 421,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sra",
+    "instructions": 474,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-srai",
+    "instructions": 218,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-srl",
+    "instructions": 468,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-srli",
+    "instructions": 212,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-st_ld",
+    "instructions": 445,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sub",
+    "instructions": 419,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-sw",
+    "instructions": 476,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-xor",
+    "instructions": 449,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32ui-p-xori",
+    "instructions": 169,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32um-p-div",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-divu",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-mul",
+    "instructions": 421,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32um-p-mulh",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-mulhsu",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-mulhu",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-rem",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  },
+  {
+    "test": "rv32um-p-remu",
+    "instructions": 3,
+    "reference": "UNSUPPORTED",
+    "gateJS": "n/a (ref stopped)",
+    "verilator": "not run"
+  }
+]

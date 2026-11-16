@@ -1,0 +1,73 @@
+# Evidence
+
+Every claim below is labelled with what kind of evidence it is, following the framework
+this project was started from:
+
+- **identity**: these exact bytes were present (a digest, a reproducible build). Says
+  nothing about what the bytes do.
+- **behavior**: what the artifact does (co-simulation, conformance tests, formal
+  equivalence). Says nothing about which bytes you are holding unless tied to identity.
+- **neither**: a structural or physical estimate (counts, area, timing, speed). Useful,
+  but not evidence of identity or behaviour.
+
+A line that does not declare its kind should be rejected. Each claim lists the command
+that reproduces it. All numbers are measured outputs of those commands; none are copied
+from the original write-up. Where the original claim differs, both are shown.
+
+**Scope, stated up front:** this is an FPGA and standard-cell *proxy*, not fabricated
+silicon. No side-channel or fault-injection hardening is claimed or tested. RAM is not
+built from gates. See [LIMITATIONS.md](LIMITATIONS.md).
+
+## The chain
+
+```
+web/si32-core.js ──buildCPU()──> NAND netlist (in memory)
+   │  RefCPU (same file)            │ tools/export-verilog.js
+   │                                v
+   │                        hw/rtl/si32_core.v  (18,237 si32_nand2 + 1,024 si32_dff)
+   │                                │ Yosys synth_ecp5 ──> nextpnr-ecp5 ──> ecppack ──> si32_ulx3s.bit
+   │                                │ Yosys + ABC ──> sky130_fd_sc_hd netlist
+   └── lockstep (JS, Verilator) ────┘ ABC dsec: exported == sky130 mapped; exported == ECP5 mapped (core only)
+```
+
+Open links in the chain: the flattened bitstream netlist (core + wrapper + block RAM) is not
+formally checked against the exported netlist, and nothing checks netlist to bitstream.
+The reference model is not independent of the netlist author, so the official riscv-tests
+are the independent oracle.
+
+## Claims
+
+| # | Claim | Kind | Mechanism | Result | Reproduce |
+|---|---|---|---|---|---|
+| 1 | The gate generator and reference model are the file with sha256 `f6efbd65…cb5d` | identity | sha256 of `web/si32-core.js` | recorded in `SHA256SUMS` of the release | `sha256sum web/si32-core.js` |
+| 2 | `hw/rtl/si32_core.v` is exactly what `buildCPU()` produces | identity | regenerate and byte-compare; header carries the source sha256 | identical (CI `check-export`) | `make check-export` |
+| 3 | The bitstream is a function of source + pinned toolchain + seed | identity | two clean builds, compare sha256 of `.bit`, synthesized JSON and nextpnr config | identical: `.bit` sha256 `b8152753…28cb` on both local builds | `make repro` |
+| 4 | Same bitstream on a different machine | identity | GitHub Actions runner build compared with `hw/fpga/bitstream.sha256` | see "Cross-machine" below | CI job `synth` |
+| 5 | 18,237 NAND gates, 1,024 flip-flops | neither | count `c.A`, `c.dffQ` after `buildCPU()` | 18,237 and 1,024, matching the original claim. 79 gates drive nothing; 18,158 are live | `node tools/si32.js stats` |
+| 6 | ≈ 97,500 transistors | neither | arithmetic: 4 per NAND2 + 6 NANDs per flip-flop | 97,524. An estimate, not a layout count | same |
+| 7 | 4 demos run identically on gates and reference | behavior | per instruction: PC + x1..x31; at halt: all 128 KiB RAM + console | hello 495, primes 13,036, fact 401, mandel 368,470 instructions: all PASS | `node tools/si32.js demos` |
+| 8 | 60 random programs agree | behavior | same lockstep, programs from `tools/randprog.js` seeds 1-60 | 60/60 PASS, 73,208 instructions (original claim: 60 programs, 28,492 instructions, from a generator not in the sources) | `node tools/si32.js random 60 1` |
+| 9 | The lockstep stimulus would notice a wrong gate | behavior (of the test, not the chip) | 300 single stuck-input faults injected into the netlist | 267 detected (89.0%) | `node tools/mutants.js 300 7` |
+| 10 | The exported Verilog behaves like the reference | behavior | Verilator build of `si32_soc_sim` (netlist + behavioural RAM/UART); per instruction pc + x1..x31 hash vs JS trace; at halt RAM + console | 64/64 PASS (4 demos + 60 random), 455,610 instructions | `make lockstep` |
+| 11 | Official RISC-V conformance, rv32ui | behavior | riscv-tests @3df703c with a minimal Si-32 env, on reference, JS gates and Verilator netlist | 41/42 PASS on all three. `ma_data` FAILS (misaligned access unsupported) | `make riscv-tests` |
+| 12 | Official RISC-V conformance, rv32um `mul` | behavior | same | `mul` PASS on all three. `mulh/mulhsu/mulhu/div/divu/rem/remu`: unsupported, not run on the netlist | same |
+| 13 | Verilog lint | behavior (weak) | Verilator `-Wall` | clean except `UNUSEDSIGNAL` on the dead gates (listed in `results/lint-unused.txt`) | `make lint` |
+| 14 | Exported netlist ≡ sky130-mapped netlist | behavior | ABC `dsec` sequential equivalence (k-induction) on a miter; negative control (one mutated gate) reports NOT EQUIVALENT | "Networks are equivalent" | `make equiv` |
+| 15 | Exported netlist ≡ ECP5-mapped netlist (core only) | behavior | same, against `synth_ecp5 -top si32_core`, using Yosys ECP5 sim models | "Networks are equivalent" | `make equiv` |
+| 16 | FPGA wrapper (5-phase, block RAM, serial TX) runs programs correctly | behavior | Verilator RTL sim, serial line decoded bit by bit, compared with the reference console | hello + print-edge-case program: identical output | `make fpga-sim` |
+| 17 | Fits and closes timing on ECP5-85F (ULX3S) | neither | nextpnr-ecp5 `--85k --package CABGA381 --seed 1 --threads 1` | 8,897 / 83,640 LUT4-slices (TRELLIS_COMB, 10.6%), 1,386 / 83,640 FF (1.7%), 64 / 208 DP16KD, 1 PLL. Fmax 17.36 MHz vs 12.5 MHz constraint: PASS | `make fpga` |
+| 18 | sky130 cell area | neither | Yosys `synth` + `dfflibmap` + `abc` to `sky130_fd_sc_hd__tt_025C_1v80` | 8,231 cells, 73,272.8 µm² summed cell area (27.95% sequential). No placement or routing | `make sky130` |
+| 19 | ~20,000 instructions/s in a desktop browser | neither | timing | Node 24 (box CPU), gate netlist only: 36,281 instr/s, 662 M gate evaluations/s. Headless Chromium on the same box, gates + reference in lockstep: Mandelbrot (368,470 instr) in 12.4 s ≈ 29,600 instr/s | `node tools/si32.js bench`, `node tests/web/pages.test.js` |
+| 20 | The page loads and its demos pass their live lockstep | behavior | Playwright, headless Chromium, local server and the deployed Pages URL | all 4 demos halt with expected output; pill reports registers, RAM and console match at halt; custom program `6*7` prints 42 | `node tests/web/pages.test.js [url]` |
+
+## Cross-machine
+
+Filled in from the CI run that built the release; see the release notes.
+
+## What would be needed for stronger claims
+
+- Formal equivalence of the flattened bitstream netlist (with block-RAM models) and a
+  bitstream readback or vendor-equivalence step: closes netlist→bitstream.
+- An independent reference model (Spike, Sail) in the lockstep: removes the common-mode risk.
+- Board runs with the serial log captured, and the bitstream digest bound into that log.
+- Everything in the original essay about coded logic, alarms, TVLA and CPA: not started.

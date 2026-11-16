@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Silicone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one-column instrument sheet. Recipe -> computed readouts -> three live views (squeeze, network, tensile) -> exportable material card */
+  --bg:#eaeeef;
+  --surface:#f7f9f9;
+  --ink:#13201f;
+  --muted:#566664;
+  --line:#cfd8d8;
+  --accent:#1b7483;
+  --hot:#c2502a;
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1415; --surface:#141d1f; --ink:#e2ebea; --muted:#8c9e9c; --line:#263335; --accent:#4bb1c0; --hot:#ee7c50;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1415; --surface:#141d1f; --ink:#e2ebea; --muted:#8c9e9c; --line:#263335; --accent:#4bb1c0; --hot:#ee7c50;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,7vw,46px);line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1 .formula{font-family:var(--mono);font-weight:400;font-size:.42em;color:var(--muted);letter-spacing:0;vertical-align:middle;margin-left:.3em;white-space:nowrap}
+.lede{margin:4px 0 0;max-width:62ch;color:var(--muted)}
+h2{font-family:var(--display);font-weight:500;font-size:21px;margin:0;text-wrap:balance}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted);margin:0;max-width:62ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:500}
+.ctl output{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
+.ctl small{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tile{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.tile.lead .v{font-size:24px;color:var(--accent)}
+.phase{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
+.phase::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.phase[data-k="rubbery"]{color:var(--accent)}
+.phase[data-k="liquid"],.phase[data-k="hot"],.phase[data-k="degrading"]{color:var(--hot)}
+.phase[data-k="glassy"],.phase[data-k="semicrystalline"]{color:var(--muted)}
+canvas{display:block;width:100%;border-radius:8px;background:var(--bg)}
+#pad{height:290px;touch-action:none;cursor:grab}
+#pad.grabbing{cursor:grabbing}
+#net{height:300px}
+#ss{height:260px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.btn{font:inherit;font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.readout{font-family:var(--mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout b{color:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sw.sq{border-radius:2px;transform:rotate(45deg);width:8px;height:8px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:0}
+.meter .gel{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--hot)}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 24px;font-size:13.5px}
+.notes h3{font-size:13px;font-weight:600;margin:0 0 2px}
+.notes p{margin:0;color:var(--muted)}
+.eq{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.foot{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">PDMS digital twin · polymer physics, computed live</div>
+  <h1>Digital Silicone <span class="formula">[–Si(CH₃)₂–O–]ₙ</span></h1>
+  <p class="lede">A cross-linked polydimethylsiloxane network defined entirely in code. Set the molecular recipe and the page derives hardness, stiffness, stretch to break, swelling and cure time from rubber-elasticity theory. You can squeeze a finite-element pad of it, watch the network form during platinum cure, and export a material card for FEA software.</p>
+</header>
+
+<section class="panel" aria-labelledby="recipe-h">
+  <div class="panel-head">
+    <h2 id="recipe-h">Recipe</h2>
+    <span class="phase" id="phase" data-k="rubbery">rubbery</span>
+  </div>
+  <div class="presets" id="presets" role="group" aria-label="Formulation presets"></div>
+  <div class="controls">
+    <div class="ctl">
+      <label for="n">Chain length between cross-links <output id="n-out"></output></label>
+      <input type="range" id="n" min="0" max="1000" step="1">
+      <small>Repeat units per strand. Shorter strands make a tighter, harder network.</small>
+    </div>
+    <div class="ctl">
+      <label for="eff">Network efficiency <output id="eff-out"></output></label>
+      <input type="range" id="eff" min="50" max="100" step="1">
+      <small>Share of strands that carry load (the rest are loops and dangling ends).</small>
+    </div>
+    <div class="ctl">
+      <label for="filler">Fumed silica filler <output id="filler-out"></output></label>
+      <input type="range" id="filler" min="0" max="35" step="1">
+      <small>Reinforcing SiO₂ particles. Stiffens the rubber and adds hysteresis.</small>
+    </div>
+    <div class="ctl">
+      <label for="temp">Service temperature <output id="temp-out"></output></label>
+      <input type="range" id="temp" min="-150" max="320" step="1">
+      <small>Rubber stiffness is entropic, so modulus rises with absolute temperature.</small>
+    </div>
+  </div>
+</section>
+
+<section class="tiles" aria-label="Computed properties" id="tiles"></section>
+
+<section class="panel" aria-labelledby="pad-h">
+  <div class="panel-head">
+    <h2 id="pad-h">Squeeze it</h2>
+    <div class="readout" id="pad-read" aria-live="off"></div>
+  </div>
+  <p class="hint">A 2D neo-Hookean finite-element pad bonded to a rigid table. Drag anywhere on it to press, pull or shear. Colour shows local strain; the stress readout converts the peak stretch to real units for this recipe.</p>
+  <canvas id="pad" aria-label="Interactive silicone pad simulation. Drag to deform."></canvas>
+  <div class="row">
+    <button class="btn" id="flick">Flick it</button>
+    <button class="btn ghost" id="reset-pad">Reset pad</button>
+    <span class="legend"><span><i class="sw" id="sw-lo"></i>relaxed</span><span><i class="sw" id="sw-hi"></i>≥ 50 % strain</span></span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="net-h">
+  <div class="panel-head">
+    <h2 id="net-h">Network and cure</h2>
+    <div class="readout" id="cure-read"></div>
+  </div>
+  <p class="hint">Vinyl-terminated PDMS strands react with a four-functional Si–H cross-linker under a platinum catalyst (hydrosilylation). Each strand end joins a junction once it has reacted. The network becomes a solid at the Flory–Stockmayer gel point, α = 1/√3.</p>
+  <canvas id="net" aria-label="Molecular network view of the silicone"></canvas>
+  <div class="meter" aria-hidden="true"><i id="alpha-bar"></i><span class="gel" id="gel-mark"></span></div>
+  <div class="row">
+    <div class="ctl" style="flex:1 1 220px">
+      <label for="curet">Cure temperature <output id="curet-out"></output></label>
+      <input type="range" id="curet" min="20" max="150" step="1">
+    </div>
+    <button class="btn" id="cure">Pour and cure</button>
+  </div>
+  <div class="legend">
+    <span><i class="sw" id="lg-si"></i>Si</span>
+    <span><i class="sw" id="lg-o"></i>O</span>
+    <span><i class="sw" id="lg-me"></i>CH₃</span>
+    <span><i class="sw sq" id="lg-x"></i>cross-link junction</span>
+    <span><i class="sw" id="lg-f"></i>silica filler</span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="ss-h">
+  <div class="panel-head">
+    <h2 id="ss-h">Tensile test</h2>
+    <div class="readout" id="ss-read"></div>
+  </div>
+  <p class="hint">Uniaxial pull from the Gent model. Stress stiffens as strands approach full extension; the locking limit comes from the number of Kuhn segments per strand. The dashed line is ideal neo-Hookean rubber with no limit.</p>
+  <canvas id="ss" aria-label="Stress-strain curve"></canvas>
+</section>
+
+<section class="panel" aria-labelledby="card-h">
+  <div class="panel-head">
+    <h2 id="card-h">Material card</h2>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Card format">
+        <button id="fmt-abq" aria-pressed="true">Abaqus .inp</button>
+        <button id="fmt-json" aria-pressed="false">JSON</button>
+      </div>
+      <button class="btn ghost" id="copy">Copy</button>
+    </div>
+  </div>
+  <p class="hint">Paste this into a solver to use the same silicone in your own simulations. Units are N, mm, tonne (stress in MPa).</p>
+  <pre id="card"></pre>
+</section>
+
+<section class="panel" aria-labelledby="model-h">
+  <h2 id="model-h">How it's computed</h2>
+  <div class="notes">
+    <div><h3>Network modulus</h3><p><span class="eq">G = ε·ρRT / M<sub>c</sub></span>, affine rubber elasticity with M<sub>c</sub> = n × 74.15 g/mol per repeat unit and ρ = 965 kg/m³.</p></div>
+    <div><h3>Filler reinforcement</h3><p><span class="eq">G<sub>f</sub> = G(1 + 2.5φ + 14.1φ²)</span>, the Guth–Gold equation, with φ the silica volume fraction (ρ<sub>SiO₂</sub> = 2.2 g/cm³).</p></div>
+    <div><h3>Hardness</h3><p>Shore A from Young's modulus (E = 3G) by inverting Gent's empirical relation. Values below about 5 A fall off the scale and are reported as a gel.</p></div>
+    <div><h3>Extensibility</h3><p>Gent model with J<sub>m</sub> = N<sub>K</sub>, the Kuhn segments per strand (M<sub>K</sub> ≈ 381 g/mol for PDMS). Break is estimated at 65 % of the locking invariant.</p></div>
+    <div><h3>Swelling</h3><p>Flory–Rehner equilibrium in toluene (χ = 0.465, V₁ = 106.3 cm³/mol), solved numerically. Applies to the unfilled network.</p></div>
+    <div><h3>Cure kinetics</h3><p>First-order conversion with Arrhenius rate, E<sub>a</sub> ≈ 54 kJ/mol, anchored to a common 10:1 Pt system (about 48 h at 25 °C, 35 min at 100 °C). Modulus builds as ((α − α<sub>gel</sub>)/(1 − α<sub>gel</sub>))².</p></div>
+  </div>
+  <table aria-label="Typical PDMS constants">
+    <tr><td>Glass transition</td><td>−125 °C</td></tr>
+    <tr><td>Crystallite melting (unfilled)</td><td>≈ −40 °C</td></tr>
+    <tr><td>Refractive index</td><td>1.43</td></tr>
+    <tr><td>Dielectric constant (1 kHz)</td><td>≈ 2.7</td></tr>
+    <tr><td>Thermal conductivity</td><td>0.15–0.20 W/m·K</td></tr>
+    <tr><td>Volumetric thermal expansion</td><td>≈ 9.3 × 10⁻⁴ /K</td></tr>
+    <tr><td>Continuous-use ceiling</td><td>≈ 200 °C</td></tr>
+  </table>
+  <p class="foot">These are textbook-level models. Real failure strength depends on flaws, filler surface treatment and tear initiation, so treat break values as estimates rather than datasheet figures.</p>
+</section>
+
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- physical constants ---------- */
+const R = 8.314, RHO = 965, M0 = 74.15, MK = 381, RHO_SI = 2200;
+const TG = -125, TM = -40, AG = 1 / Math.sqrt(3);
+const EA = 54300, TREF = 298.15, T90REF = 48 * 3600;
+const V1 = 106.3e-6, CHI = 0.465, KBULK_MPA = 1000;
+
+const S = { n: 46, eff: 90, filler: 0, T: 25, cureT: 100, alpha: 1 };
+const PRESETS = [
+  { id: "gel", name: "Soft gel", n: 900, filler: 0, eff: 70 },
+  { id: "mold", name: "Moldmaking ~20A", n: 129, filler: 10, eff: 85 },
+  { id: "pot", name: "Potting 10:1 ~43A", n: 46, filler: 0, eff: 90 },
+  { id: "gasket", name: "Gasket ~60A", n: 37, filler: 25, eff: 90 },
+  { id: "keypad", name: "Keypad ~70A", n: 29, filler: 32, eff: 90 }
+];
+const NMIN = 20, NMAX = 1500;
+const n2s = n => Math.round(1000 * Math.log(n / NMIN) / Math.log(NMAX / NMIN));
+const s2n = v => Math.round(NMIN * Math.pow(NMAX / NMIN, v / 1000));
+
+/* ---------- material model ---------- */
+const cureFrac = a => (a <= AG ? 0 : Math.pow((a - AG) / (1 - AG), 2));
+const I1u = l => l * l + 2 / l - 3;
+function shoreA(Empa) { return (34.926 * Empa - 5.4936) / (0.74785 + 0.349263 * Empa); }
+function kCure(Tc) { return Math.LN10 / T90REF * Math.exp(-EA / R * (1 / (Tc + 273.15) - 1 / TREF)); }
+function gentStress(G, Jm, l) {
+  const I = I1u(l);
+  if (I >= Jm * 0.999) return Infinity;
+  return G * (l - 1 / (l * l)) * Jm / (Jm - I);
+}
+function solveBreak(Jm) {
+  const target = 0.65 * Jm;
+  let lo = 1, hi = 60;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (I1u(m) < target) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function floryRehner(McEff) {
+  const A = V1 * RHO / McEff;
+  const f = v => Math.log(1 - v) + v + CHI * v * v + A * (Math.cbrt(v) - v / 2);
+  let lo = 1e-7, hi = 1 - 1e-9;
+  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+  return 1 / ((lo + hi) / 2);
+}
+
+function compute() {
+  const eff = S.eff / 100;
+  const Mc = S.n * M0 / 1000;                         // kg/mol
+  const Tk = S.T + 273.15;
+  const vf = S.filler / RHO_SI, vp = (100 - S.filler) / RHO;
+  const phi = vf / (vf + vp);
+  const rhoC = 100 / (vf + vp);                        // composite density kg/m3
+  const gg = 1 + 2.5 * phi + 14.1 * phi * phi;
+  const nu = eff * RHO / Mc;                           // mol/m3 load-bearing strands
+  const cf = cureFrac(S.alpha);
+  const G0 = nu * R * Tk * gg;                         // fully cured shear modulus
+  let G = G0 * cf;
+  const Nk = Mc * 1000 / MK;
+  const Jm = Math.max(Nk, 1.2);
+  let phase = "rubbery", tanD = 0.04 + 0.9 * phi;
+  if (S.T <= TG) { phase = "glassy"; G = 4e8; tanD = 0.02; }
+  else if (S.alpha <= AG) { phase = "liquid"; G = 0; }
+  else if (S.T < TM) { phase = "semicrystalline"; G = G * (1 + 30 * (TM - S.T) / (TM - TG)); tanD = 0.12; }
+  else if (S.T > 300) { phase = "degrading"; }
+  else if (S.T > 200) { phase = "hot"; }
+  const E = 3 * G;
+  const rubber = phase === "rubbery" || phase === "hot" || phase === "degrading";
+  const lb = solveBreak(Jm);
+  const sb = rubber ? gentStress(G, Jm, lb) : NaN;
+  const Q = phase === "liquid" ? NaN : floryRehner(Mc / eff);
+  const k = kCure(S.cureT);
+  return {
+    Mc, phi, rhoC, gg, nu, G0, G, E, Nk, Jm, phase, tanD, rubber, cf,
+    shore: shoreA(E / 1e6),
+    lb, eb: (lb - 1) * 100, sb, Q,
+    t90: Math.LN10 / k, tgel: -Math.log(1 - AG) / k, k
+  };
+}
+
+/* ---------- formatting ---------- */
+function sig(x, d = 3) {
+  if (!isFinite(x)) return "—";
+  const p = Math.pow(10, d - 1 - Math.floor(Math.log10(Math.abs(x) || 1)));
+  const r = Math.round(x * p) / p;
+  return Math.abs(r) >= 1000 ? r.toLocaleString("en-US") : String(r);
+}
+function fmtPa(p) {
+  if (!isFinite(p) || p <= 0) return "—";
+  if (p >= 1e9) return sig(p / 1e9) + " GPa";
+  if (p >= 1e6) return sig(p / 1e6) + " MPa";
+  if (p >= 1e3) return sig(p / 1e3) + " kPa";
+  return sig(p) + " Pa";
+}
+function fmtTime(s) {
+  if (!isFinite(s)) return "—";
+  if (s < 90) return Math.round(s) + " s";
+  if (s < 5400) return sig(s / 60, 2) + " min";
+  if (s < 172800) return sig(s / 3600, 2) + " h";
+  return sig(s / 86400, 2) + " days";
+}
+const PHASE_LABEL = {
+  rubbery: "rubbery", liquid: "liquid · below gel point", glassy: "glassy · below Tg",
+  semicrystalline: "semicrystalline · stiffened", hot: "above 200 °C use limit", degrading: "thermal degradation"
+};
+
+/* ---------- theme colours ---------- */
+let C = {};
+function hex(h) {
+  h = h.trim().replace("#", "");
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ["bg", "surface", "ink", "muted", "line", "accent", "hot"].forEach(k => { C[k] = hex(cs.getPropertyValue("--" + k)); });
+  const set = (id, c) => { const el = $(id); if (el) el.style.background = rgb(c); };
+  set("sw-lo", C.accent); set("sw-hi", C.hot);
+  set("lg-si", C.accent); set("lg-o", C.hot); set("lg-me", C.muted); set("lg-x", C.ink); set("lg-f", C.line);
+  $("lg-f").style.border = "1px solid " + rgb(C.muted);
+}
+const rgb = (c, a = 1) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+/* ---------- canvas setup ---------- */
+function fit(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/* =========================================================
+   1. FINITE-ELEMENT PAD (compressible neo-Hookean, explicit)
+   ========================================================= */
+const pad = { cv: $("pad"), N: [], T: [], cols: 33, rows: 10, grab: null, ptr: null, liquid: false };
+function buildPad() {
+  const f = fit(pad.cv); Object.assign(pad, f);
+  pad.cols = f.w < 520 ? 21 : 33;
+  const { w, h, cols, rows } = pad;
+  const padW = Math.min(w * 0.88, 680);
+  const hh = padW / (cols - 1);
+  const padH = hh * (rows - 1);
+  pad.hcell = hh; pad.padH = padH;
+  const x0 = (w - padW) / 2, y0 = h - 22 - padH;
+  pad.table = h - 22;
+  pad.N = []; pad.T = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = x0 + i * hh, y = y0 + j * hh;
+    pad.N.push({ x, y, rx: x, ry: y, vx: 0, vy: 0, fx: 0, fy: 0, m: 0, fixed: j === rows - 1 });
+  }
+  const id = (i, j) => j * cols + i;
+  const addT = (a, b, c) => {
+    const A = pad.N[a], B = pad.N[b], Cc = pad.N[c];
+    const d1x = B.rx - A.rx, d1y = B.ry - A.ry, d2x = Cc.rx - A.rx, d2y = Cc.ry - A.ry;
+    const det = d1x * d2y - d2x * d1y;
+    const area = Math.abs(det) / 2;
+    pad.T.push({ a, b, c, b00: d2y / det, b01: -d2x / det, b10: -d1y / det, b11: d1x / det, A: area, s: 0 });
+    A.m += area / 3; B.m += area / 3; Cc.m += area / 3;
+  };
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+    const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1);
+    if ((i + j) % 2) { addT(a, b, d); addT(a, d, c); } else { addT(a, b, c); addT(b, d, c); }
+  }
+}
+function resetPad() { for (const n of pad.N) { n.x = n.rx; n.y = n.ry; n.vx = n.vy = 0; } }
+
+function padMaterial(P) {
+  const G = P.phase === "liquid" ? 0 : P.G;
+  const cs = clamp(230 * Math.sqrt(Math.max(G, 1) / 1e5), 80, 1400);  // shear wave speed, px/s
+  const mu = cs * cs, lam = 9 * mu;                                   // ν = 0.45 for explicit stability
+  const dtMax = 0.33 * pad.hcell / (cs * Math.sqrt(11));
+  const damp = 0.6 + 3 * P.tanD * cs / pad.padH;
+  return { mu, lam, dtMax, damp };
+}
+
+function padStep(dt, M) {
+  const N = pad.N, T = pad.T, mu = M.mu, lam = M.lam;
+  for (let i = 0; i < N.length; i++) { N[i].fx = 0; N[i].fy = 0; }
+  for (let i = 0; i < T.length; i++) {
+    const t = T[i], a = N[t.a], b = N[t.b], c = N[t.c];
+    const d1x = b.x - a.x, d1y = b.y - a.y, d2x = c.x - a.x, d2y = c.y - a.y;
+    const F00 = d1x * t.b00 + d2x * t.b10, F01 = d1x * t.b01 + d2x * t.b11;
+    const F10 = d1y * t.b00 + d2y * t.b10, F11 = d1y * t.b01 + d2y * t.b11;
+    const J = Math.max(F00 * F11 - F01 * F10, 0.06);
+    const iJ = 1 / J, lnJ = Math.log(J);
+    const T00 = F11 * iJ, T01 = -F10 * iJ, T10 = -F01 * iJ, T11 = F00 * iJ;    // F^-T
+    const P00 = mu * (F00 - T00) + lam * lnJ * T00;
+    const P01 = mu * (F01 - T01) + lam * lnJ * T01;
+    const P10 = mu * (F10 - T10) + lam * lnJ * T10;
+    const P11 = mu * (F11 - T11) + lam * lnJ * T11;
+    const A = t.A;
+    const H00 = -A * (P00 * t.b00 + P01 * t.b01), H01 = -A * (P00 * t.b10 + P01 * t.b11);
+    const H10 = -A * (P10 * t.b00 + P11 * t.b01), H11 = -A * (P10 * t.b10 + P11 * t.b11);
+    b.fx += H00; b.fy += H10; c.fx += H01; c.fy += H11;
+    a.fx -= H00 + H01; a.fy -= H10 + H11;
+  }
+  const g = pad.grab, kd = 1 - M.damp * dt;
+  for (let i = 0; i < N.length; i++) {
+    const n = N[i];
+    if (n.fixed) continue;
+    n.vx = (n.vx + n.fx / n.m * dt) * kd;
+    n.vy = (n.vy + n.fy / n.m * dt) * kd;
+    n.x += n.vx * dt; n.y += n.vy * dt;
+    if (n.y > pad.table) { n.y = pad.table; if (n.vy > 0) n.vy = 0; }
+    if (n.x < 2) { n.x = 2; n.vx = 0; } else if (n.x > pad.w - 2) { n.x = pad.w - 2; n.vx = 0; }
+    if (n.y < 2) { n.y = 2; n.vy = 0; }
+  }
+  if (g && pad.ptr) {
+    for (const o of g) {
+      const n = N[o.i];
+      const tx = clamp(pad.ptr.x + o.dx, 2, pad.w - 2), ty = clamp(pad.ptr.y + o.dy, 2, pad.table);
+      const nx = lerp(n.x, tx, 0.3), ny = lerp(n.y, ty, 0.3);
+      n.vx = (nx - n.x) / dt * 0.4; n.vy = (ny - n.y) / dt * 0.4;
+      n.x = nx; n.y = ny;
+    }
+  }
+}
+
+function padStrain() {
+  const N = pad.N; let lmax = 1, lmin = 1;
+  for (const t of pad.T) {
+    const a = N[t.a], b = N[t.b], c = N[t.c];
+    const d1x = b.x - a.x, d1y = b.y - a.y, d2x = c.x - a.x, d2y = c.y - a.y;
+    const F00 = d1x * t.b00 + d2x * t.b10, F01 = d1x * t.b01 + d2x * t.b11;
+    const F10 = d1y * t.b00 + d2y * t.b10, F11 = d1y * t.b01 + d2y * t.b11;
+    const C00 = F00 * F00 + F10 * F10, C11 = F01 * F01 + F11 * F11, C01 = F00 * F01 + F10 * F11;
+    const tr = C00 + C11, det = C00 * C11 - C01 * C01;
+    const disc = Math.sqrt(Math.max(tr * tr / 4 - det, 0));
+    const l1 = Math.sqrt(Math.max(tr / 2 + disc, 0)), l2 = Math.sqrt(Math.max(tr / 2 - disc, 1e-6));
+    t.s = clamp(Math.max(l1 - 1, 1 - l2) * 2, 0, 1);
+    if (l1 > lmax) lmax = l1;
+    if (l2 < lmin) lmin = l2;
+  }
+  return { lmax, lmin };
+}
+
+function drawPad(P) {
+  const { ctx, w, h } = pad, N = pad.N;
+  ctx.clearRect(0, 0, w, h);
+  // table
+  ctx.fillStyle = rgb(C.line);
+  ctx.fillRect(0, pad.table, w, h - pad.table);
+  ctx.fillStyle = rgb(C.muted, .55);
+  ctx.font = "11px " + getComputedStyle(document.body).getPropertyValue("--mono");
+  ctx.fillText("rigid substrate (bonded)", 12, pad.table + 15);
+
+  if (pad.liquid) {
+    const first = N[0], lastTop = N[pad.cols - 1];
+    const width = (lastTop.rx - first.rx) * 1.25, x0 = (w - width) / 2;
+    const ht = pad.padH * 0.28;
+    ctx.fillStyle = rgb(C.accent, .22);
+    ctx.beginPath();
+    ctx.moveTo(x0, pad.table);
+    ctx.bezierCurveTo(x0, pad.table - ht, x0 + 20, pad.table - ht, x0 + 40, pad.table - ht);
+    ctx.lineTo(x0 + width - 40, pad.table - ht);
+    ctx.bezierCurveTo(x0 + width - 20, pad.table - ht, x0 + width, pad.table - ht, x0 + width, pad.table);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(C.ink, .8);
+    ctx.font = "500 13px " + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = "center";
+    ctx.fillText("Still liquid: no connected network yet", w / 2, pad.table - pad.padH * 0.55);
+    ctx.textAlign = "left";
+    return null;
+  }
+  const st = padStrain();
+  for (const t of pad.T) {
+    const a = N[t.a], b = N[t.b], c = N[t.c];
+    ctx.fillStyle = rgb(mix(C.accent, C.hot, t.s), 0.30 + 0.55 * t.s);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath(); ctx.fill();
+  }
+  // faint mesh
+  ctx.strokeStyle = rgb(C.surface, .35); ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  for (const t of pad.T) {
+    const a = N[t.a], b = N[t.b], c = N[t.c];
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
+  }
+  ctx.stroke();
+  // outline
+  const { cols, rows } = pad, id = (i, j) => j * cols + i;
+  ctx.strokeStyle = rgb(C.accent); ctx.lineWidth = 1.6; ctx.beginPath();
+  for (let i = 0; i < cols; i++) { const n = N[id(i, 0)]; i ? ctx.lineTo(n.x, n.y) : ctx.moveTo(n.x, n.y); }
+  for (let j = 1; j < rows; j++) { const n = N[id(cols - 1, j)]; ctx.lineTo(n.x, n.y); }
+  for (let j = rows - 1; j >= 0; j--) { const n = N[id(0, j)]; ctx.lineTo(n.x, n.y); }
+  ctx.stroke();
+  if (pad.grab && pad.ptr) {
+    ctx.strokeStyle = rgb(C.ink, .6); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(pad.ptr.x, pad.ptr.y, 14, 0, Math.PI * 2); ctx.stroke();
+  }
+  return st;
+}
+
+function ptrPos(e) { const r = pad.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+pad.cv.addEventListener("pointerdown", e => {
+  if (pad.liquid) return;
+  const p = ptrPos(e); let best = -1, bd = Infinity;
+  pad.N.forEach((n, i) => { if (n.fixed) return; const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = i; } });
+  if (best < 0 || bd > pad.hcell * 5) return;
+  const c = pad.N[best], rad = pad.hcell * 1.7;
+  pad.grab = [];
+  pad.N.forEach((n, i) => { if (!n.fixed && Math.hypot(n.x - c.x, n.y - c.y) <= rad) pad.grab.push({ i, dx: n.x - p.x, dy: n.y - p.y }); });
+  pad.ptr = p; pad.cv.setPointerCapture(e.pointerId); pad.cv.classList.add("grabbing");
+});
+pad.cv.addEventListener("pointermove", e => { if (pad.grab) pad.ptr = ptrPos(e); });
+const release = () => { pad.grab = null; pad.ptr = null; pad.cv.classList.remove("grabbing"); };
+pad.cv.addEventListener("pointerup", release);
+pad.cv.addEventListener("pointercancel", release);
+$("flick").addEventListener("click", () => {
+  if (pad.liquid) return;
+  const mid = (pad.cols - 1) / 2;
+  for (let i = 0; i < pad.cols; i++) for (let j = 0; j < 3; j++) {
+    const n = pad.N[j * pad.cols + i]; const w = Math.exp(-Math.pow((i - mid) / 3.2, 2));
+    n.vy += 900 * w * (1 - j / 3);
+  }
+});
+$("reset-pad").addEventListener("click", resetPad);
+
+/* =========================================================
+   2. MOLECULAR NETWORK VIEW
+   ========================================================= */
+const net = { cv: $("net"), X: [], chains: [], filler: [], seed: 1 };
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildNet() {
+  const f = fit(net.cv); Object.assign(net, f);
+  const { w, h } = net, r = rng(1000 + S.n * 7 + S.filler * 131);
+  const count = Math.round(clamp(34 * Math.sqrt(60 / S.n) * (w / 700 + 0.3), 7, 46));
+  const minD = Math.sqrt(w * h / count) * 0.62, pad0 = 22;
+  const X = [];
+  for (let tries = 0; X.length < count && tries < 4000; tries++) {
+    const x = pad0 + r() * (w - 2 * pad0), y = pad0 + r() * (h - 2 * pad0);
+    if (X.every(p => Math.hypot(p.x - x, p.y - y) > minD)) X.push({ x, y, deg: 0, ph: r() * 6.28 });
+  }
+  const chains = [], seen = new Set(), maxD = minD * 2.3;
+  X.forEach((p, i) => {
+    const order = X.map((q, j) => ({ j, d: Math.hypot(q.x - p.x, q.y - p.y) })).filter(o => o.j !== i).sort((a, b) => a.d - b.d);
+    for (const o of order) {
+      if (p.deg >= 4) break;
+      if (o.d > maxD) break;
+      const q = X[o.j]; if (q.deg >= 4) continue;
+      const key = i < o.j ? i + "-" + o.j : o.j + "-" + i;
+      if (seen.has(key)) continue;
+      seen.add(key); p.deg++; q.deg++;
+      chains.push({ a: i, b: o.j, bend: (r() - 0.5) * 0.7, ph: r() * 6.28, ra: r(), rb: r(), ea: 1, eb: 1, drift: r() * 6.28 });
+    }
+  });
+  const beads = Math.round(clamp(5 + Math.log2(S.n) * 1.5, 9, 21));
+  const fl = [];
+  const fc = Math.round(S.filler * 0.45 * (w / 700 + 0.3));
+  for (let i = 0; i < fc; i++) {
+    const cx = pad0 + r() * (w - 2 * pad0), cy = pad0 + r() * (h - 2 * pad0), parts = [];
+    const k = 3 + Math.floor(r() * 4);
+    for (let j = 0; j < k; j++) parts.push({ dx: (r() - 0.5) * 14, dy: (r() - 0.5) * 14, r: 3 + r() * 3 });
+    fl.push({ cx, cy, parts });
+  }
+  Object.assign(net, { X, chains, beads, filler: fl });
+}
+
+function drawNet(time) {
+  const { ctx, w, h, X, chains, beads } = net;
+  ctx.clearRect(0, 0, w, h);
+  const amp = reduceMotion ? 0 : 1, t = time / 1000;
+  // filler
+  for (const f of net.filler) for (const p of f.parts) {
+    ctx.fillStyle = rgb(C.line); ctx.strokeStyle = rgb(C.muted, .6); ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.arc(f.cx + p.dx, f.cy + p.dy, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  const attachedCount = new Array(X.length).fill(0);
+  for (const c of chains) {
+    const ta = S.alpha > c.ra ? 1 : 0, tb = S.alpha > c.rb ? 1 : 0;
+    c.ea += (ta - c.ea) * 0.12; c.eb += (tb - c.eb) * 0.12;
+    if (ta) attachedCount[c.a]++; if (tb) attachedCount[c.b]++;
+    const A = X[c.a], B = X[c.b];
+    const mx = (A.x + B.x) / 2 + Math.cos(t * 0.7 + c.drift) * 10 * amp, my = (A.y + B.y) / 2 + Math.sin(t * 0.6 + c.drift) * 10 * amp;
+    // free-end positions: retract toward a curled midpoint
+    const fax = lerp(mx, A.x, 0.3), fay = lerp(my, A.y, 0.3);
+    const fbx = lerp(mx, B.x, 0.3), fby = lerp(my, B.y, 0.3);
+    const p0x = lerp(fax, A.x, c.ea), p0y = lerp(fay, A.y, c.ea);
+    const p1x = lerp(fbx, B.x, c.eb), p1y = lerp(fby, B.y, c.eb);
+    const dx = p1x - p0x, dy = p1y - p0y, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;
+    const slack = 1 + 1.6 * (1 - Math.min(c.ea, c.eb));
+    const wig = Math.sin(t * 1.3 + c.ph) * 7 * amp;
+    const cx = (p0x + p1x) / 2 + nx * (c.bend * L * slack + wig), cy = (p0y + p1y) / 2 + ny * (c.bend * L * slack + wig);
+    const pts = [];
+    for (let i = 0; i <= beads; i++) {
+      const u = i / beads, v = 1 - u;
+      const jx = Math.sin(t * 2.1 + c.ph + i * 1.7) * 1.4 * amp;
+      pts.push({ x: v * v * p0x + 2 * u * v * cx + u * u * p1x + jx * nx, y: v * v * p0y + 2 * u * v * cy + u * u * p1y + jx * ny });
+    }
+    ctx.strokeStyle = rgb(C.muted, .55); ctx.lineWidth = 1;
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i];
+      if (i % 2) {
+        const q = pts[i + 1], ddx = q.x - pts[i - 1].x, ddy = q.y - pts[i - 1].y, dl = Math.hypot(ddx, ddy) || 1;
+        const ox = -ddy / dl * 4.2, oy = ddx / dl * 4.2;
+        ctx.fillStyle = rgb(C.muted, .8);
+        ctx.beginPath(); ctx.arc(p.x + ox, p.y + oy, 1.4, 0, 6.283); ctx.arc(p.x - ox, p.y - oy, 1.4, 0, 6.283); ctx.fill();
+        ctx.fillStyle = rgb(C.accent);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 6.283); ctx.fill();
+      } else {
+        ctx.fillStyle = rgb(C.hot);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 6.283); ctx.fill();
+      }
+    }
+  }
+  for (let i = 0; i < X.length; i++) {
+    const p = X[i], k = attachedCount[i];
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = rgb(C.ink, k ? 1 : .35); ctx.fillRect(-3.5, -3.5, 7, 7);
+    ctx.restore();
+    if (k >= 3) { ctx.strokeStyle = rgb(C.accent, .7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 6.283); ctx.stroke(); }
+  }
+}
+
+/* =========================================================
+   3. STRESS–STRAIN CHART
+   ========================================================= */
+const ss = { cv: $("ss") };
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+function drawSS(P) {
+  const f = fit(ss.cv); const { ctx, w, h } = f;
+  ctx.clearRect(0, 0, w, h);
+  const mono = getComputedStyle(document.body).getPropertyValue("--mono");
+  ctx.font = "11px " + mono;
+  if (!P.rubber) {
+    ctx.fillStyle = rgb(C.muted); ctx.textAlign = "center";
+    ctx.fillText(P.phase === "liquid" ? "Uncured liquid has no tensile curve" : "Rubber model does not apply in this state", w / 2, h / 2);
+    ctx.textAlign = "left"; return;
+  }
+  const L = 52, Rm = 14, T = 14, B = 38, pw = w - L - Rm, ph = h - T - B;
+  const xmaxRaw = P.eb * 1.18, xs = niceStep(xmaxRaw / 4), xmax = Math.ceil(xmaxRaw / xs) * xs;
+  const ymaxRaw = P.sb / 1e6 * 1.18, ys = niceStep(ymaxRaw / 4), ymax = Math.ceil(ymaxRaw / ys) * ys;
+  const X = e => L + e / xmax * pw, Y = s => T + ph - s / ymax * ph;
+  ctx.strokeStyle = rgb(C.line); ctx.lineWidth = 1; ctx.fillStyle = rgb(C.muted);
+  ctx.textAlign = "center";
+  for (let e = 0; e <= xmax + 1e-9; e += xs) { ctx.beginPath(); ctx.moveTo(X(e), T); ctx.lineTo(X(e), T + ph); ctx.stroke(); ctx.fillText(sig(e, 3), X(e), T + ph + 15); }
+  ctx.textAlign = "right";
+  for (let s = 0; s <= ymax + 1e-9; s += ys) { ctx.beginPath(); ctx.moveTo(L, Y(s)); ctx.lineTo(L + pw, Y(s)); ctx.stroke(); ctx.fillText(sig(s, 3), L - 6, Y(s) + 4); }
+  ctx.textAlign = "center"; ctx.fillText("Engineering strain (%)", L + pw / 2, h - 4);
+  ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Nominal stress (MPa)", 0, 0); ctx.restore();
+  // neo-Hookean
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = rgb(C.muted); ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let i = 0; i <= 120; i++) { const e = xmax * i / 120, l = 1 + e / 100, s = P.G * (l - 1 / (l * l)) / 1e6; i ? ctx.lineTo(X(e), Y(s)) : ctx.moveTo(X(e), Y(s)); }
+  ctx.stroke(); ctx.setLineDash([]);
+  // Gent up to break
+  const pts = [];
+  for (let i = 0; i <= 160; i++) { const e = P.eb * i / 160, l = 1 + e / 100; pts.push([X(e), Y(gentStress(P.G, P.Jm, l) / 1e6)]); }
+  ctx.fillStyle = rgb(C.accent, .12); ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+  pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(pts[pts.length - 1][0], Y(0)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = rgb(C.accent); ctx.lineWidth = 2.2; ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  ctx.restore();
+  const bx = X(P.eb), by = Y(P.sb / 1e6);
+  ctx.fillStyle = rgb(C.hot); ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = rgb(C.ink); ctx.textAlign = bx > L + pw * 0.6 ? "right" : "left";
+  ctx.fillText(`break ≈ ${sig(P.eb, 3)} % · ${sig(P.sb / 1e6, 3)} MPa`, bx + (ctx.textAlign === "right" ? -9 : 9), by + 4);
+  ctx.textAlign = "left";
+}
+
+/* =========================================================
+   UI wiring
+   ========================================================= */
+let P = compute();
+let fmt = "abq";
+
+function renderPresets() {
+  const box = $("presets"); box.innerHTML = "";
+  PRESETS.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = p.name; b.id = "preset-" + p.id;
+    const active = p.n === S.n && p.filler === S.filler && p.eff === S.eff;
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+    b.addEventListener("click", () => { S.n = p.n; S.filler = p.filler; S.eff = p.eff; syncInputs(); recipeChanged(); });
+    box.appendChild(b);
+  });
+}
+function syncInputs() {
+  $("n").value = n2s(S.n); $("eff").value = S.eff; $("filler").value = S.filler; $("temp").value = S.T; $("curet").value = S.cureT;
+}
+function tile(k, v, s, lead) { return `<div class="tile${lead ? " lead" : ""}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s || "&nbsp;"}</span></div>`; }
+
+function renderReadouts() {
+  $("n-out").textContent = `n = ${S.n} · Mc ${sig(P.Mc, 3)} kg/mol`;
+  $("eff-out").textContent = S.eff + " %";
+  $("filler-out").textContent = `${S.filler} wt% · φ ${sig(P.phi * 100, 2)} vol%`;
+  $("temp-out").textContent = S.T + " °C";
+  $("curet-out").textContent = S.cureT + " °C";
+  const ph = $("phase"); ph.dataset.k = P.phase; ph.textContent = PHASE_LABEL[P.phase];
+
+  let shore, shoreSub;
+  if (P.phase === "liquid") { shore = "—"; shoreSub = "not cured"; }
+  else if (P.phase === "glassy") { shore = "glass"; shoreSub = "off the Shore A scale"; }
+  else if (P.shore < 5) { shore = "gel"; shoreSub = "below Shore A · try Shore 00"; }
+  else { shore = Math.round(P.shore) + " A"; shoreSub = "Shore A durometer"; }
+  const rub = P.rubber;
+  $("tiles").innerHTML = [
+    tile("Hardness", shore, shoreSub, true),
+    tile("Young's modulus", fmtPa(P.E), "E = 3G"),
+    tile("Shear modulus", fmtPa(P.G), P.gg > 1.001 ? `filler × ${sig(P.gg, 3)}` : "unfilled network"),
+    tile("Elongation at break", rub ? sig(P.eb, 3) + " %" : "—", rub ? "Gent estimate" : "n/a in this state"),
+    tile("Tensile strength", rub ? fmtPa(P.sb) : "—", rub ? "nominal, at break" : "n/a in this state"),
+    tile("Swelling in toluene", isFinite(P.Q) ? "× " + sig(P.Q, 3) : "dissolves", isFinite(P.Q) ? `volume · ${sig(Math.cbrt(P.Q), 3)}× linear` : "no network"),
+    tile("Strand density", sig(P.nu, 3) + " mol/m³", `Kuhn segments/strand ${sig(P.Nk, 3)}`),
+    tile("Density", sig(P.rhoC, 4) + " kg/m³", `tan δ ≈ ${sig(P.tanD, 2)}`),
+    tile(`Cure at ${S.cureT} °C`, fmtTime(P.t90), `90 % · gels at ${fmtTime(P.tgel)}`)
+  ].join("");
+
+  const a = S.alpha;
+  $("alpha-bar").style.width = (a * 100) + "%";
+  $("gel-mark").style.left = (AG * 100) + "%";
+  if (!curing) $("cure-read").innerHTML = a >= 1 ? `conversion <b>α = 1.00</b> · fully cured` : `conversion <b>α = ${a.toFixed(2)}</b>`;
+  $("ss-read").innerHTML = rub ? `J<sub>m</sub> = <b>${sig(P.Jm, 3)}</b> · lock at <b>${sig((Math.sqrt(P.Nk) - 1) * 100, 3)} %</b>` : "";
+}
+
+function renderCard() {
+  const Gm = P.G / 1e6, C10 = 0.4 * Gm, C01 = 0.1 * Gm, D1 = 2 / KBULK_MPA;
+  const lm = Math.sqrt(P.Nk);
+  const name = `PDMS_N${S.n}_F${S.filler}_E${S.eff}`;
+  const e = x => x.toExponential(4).toUpperCase();
+  if (!P.rubber) { $("card").textContent = `** ${name}: no hyperelastic card in the "${P.phase}" state.\n** Set temperature above −40 °C and fully cure to export.`; return; }
+  if (fmt === "abq") {
+    $("card").textContent =
+`** Digital Silicone · generated ${new Date().toISOString().slice(0, 10)}
+** Recipe: n=${S.n} repeat units/strand, efficiency ${S.eff}%, fumed silica ${S.filler} wt%, T=${S.T} C
+** Shore ~${P.shore < 5 ? "gel" : Math.round(P.shore) + "A"}, E=${sig(P.E / 1e6, 4)} MPa, break ~${sig(P.eb, 3)}% / ${sig(P.sb / 1e6, 3)} MPa
+*MATERIAL, NAME=${name}
+*DENSITY
+ ${e(P.rhoC * 1e-12)}
+*HYPERELASTIC, MOONEY-RIVLIN
+ ${e(C10)}, ${e(C01)}, ${e(D1)}
+**
+** Alternative with chain-locking (swap for the block above):
+** *HYPERELASTIC, ARRUDA-BOYCE
+**  ${e(Gm)}, ${sig(lm, 4)}, ${e(D1)}`;
+  } else {
+    $("card").textContent = JSON.stringify({
+      material: name,
+      units: { stress: "MPa", density: "kg/m^3" },
+      recipe: { repeatUnitsPerStrand: S.n, Mc_kg_per_mol: +sig(P.Mc, 4), networkEfficiency: S.eff / 100, silica_wt_pct: S.filler, temperature_C: S.T },
+      hyperelastic: {
+        mooneyRivlin: { C10: +sig(C10, 4), C01: +sig(C01, 4), D1: D1 },
+        gent: { mu: +sig(Gm, 4), Jm: +sig(P.Jm, 4) },
+        arrudaBoyce: { mu: +sig(Gm, 4), lambdaLock: +sig(lm, 4) },
+        bulkModulus: KBULK_MPA
+      },
+      properties: {
+        shoreA: P.shore < 5 ? null : Math.round(P.shore),
+        youngsModulus: +sig(P.E / 1e6, 4), elongationAtBreak_pct: +sig(P.eb, 3), tensileStrength: +sig(P.sb / 1e6, 3),
+        density: +sig(P.rhoC, 4), tanDelta: +sig(P.tanD, 2), tolueneSwellingRatio: isFinite(P.Q) ? +sig(P.Q, 3) : null,
+        cure_t90_s_at_C: { [S.cureT]: Math.round(P.t90) }
+      }
+    }, null, 2);
+  }
+}
+
+function recipeChanged() {
+  P = compute();
+  renderPresets(); renderReadouts(); renderCard(); buildNet(); drawSS(P);
+}
+function liveChanged() { P = compute(); renderReadouts(); renderCard(); drawSS(P); }
+
+$("n").addEventListener("input", e => { S.n = s2n(+e.target.value); recipeChanged(); });
+$("eff").addEventListener("input", e => { S.eff = +e.target.value; recipeChanged(); });
+$("filler").addEventListener("input", e => { S.filler = +e.target.value; recipeChanged(); });
+$("temp").addEventListener("input", e => { S.T = +e.target.value; liveChanged(); });
+$("curet").addEventListener("input", e => { S.cureT = +e.target.value; liveChanged(); });
+$("fmt-abq").addEventListener("click", () => { fmt = "abq"; $("fmt-abq").setAttribute("aria-pressed", "true"); $("fmt-json").setAttribute("aria-pressed", "false"); renderCard(); });
+$("fmt-json").addEventListener("click", () => { fmt = "json"; $("fmt-json").setAttribute("aria-pressed", "true"); $("fmt-abq").setAttribute("aria-pressed", "false"); renderCard(); });
+$("copy").addEventListener("click", async () => {
+  const b = $("copy");
+  try { await navigator.clipboard.writeText($("card").textContent); b.textContent = "Copied"; }
+  catch (err) { b.textContent = "Copy blocked: select the text"; }
+  setTimeout(() => { b.textContent = "Copy"; }, 1800);
+});
+
+/* cure animation */
+let curing = false, cureStart = 0;
+const CURE_MS = 8000;
+$("cure").addEventListener("click", () => {
+  S.alpha = 0; curing = true; cureStart = performance.now();
+  $("cure").disabled = true;
+  for (const c of net.chains) { c.ea = 0; c.eb = 0; }
+  resetPad();
+});
+function cureTick(now) {
+  if (!curing) return;
+  const p = clamp((now - cureStart) / CURE_MS, 0, 1);
+  const t99 = Math.log(100) / P.k, tSim = p * t99;
+  S.alpha = p >= 1 ? 1 : 1 - Math.exp(-P.k * tSim);
+  $("cure-read").innerHTML = `t = <b>${fmtTime(tSim)}</b> at ${S.cureT} °C · α = <b>${S.alpha.toFixed(2)}</b>${S.alpha > AG ? " · gelled" : ""}`;
+  if (p >= 1) { curing = false; $("cure").disabled = false; }
+  liveChanged();
+}
+
+/* main loop */
+let last = performance.now(), wasLiquid = false;
+function frame(now) {
+  const fd = Math.min((now - last) / 1000, 1 / 30); last = now;
+  cureTick(now);
+  pad.liquid = P.phase === "liquid";
+  if (pad.liquid) { if (!wasLiquid) resetPad(); }
+  else {
+    const M = padMaterial(P);
+    const nsub = Math.min(48, Math.ceil(fd / M.dtMax));
+    const dt = Math.min(M.dtMax, fd / nsub);
+    for (let i = 0; i < nsub; i++) padStep(dt, M);
+    if (pad.N.some(n => !isFinite(n.x))) resetPad();
+  }
+  wasLiquid = pad.liquid;
+  const st = drawPad(P);
+  if (st && P.rubber) {
+    const l = st.lmax, s = gentStress(P.G, P.Jm, Math.min(l, P.lb));
+    $("pad-read").innerHTML = `peak strain <b>${l - 1 < 5e-4 ? "0" : sig((l - 1) * 100, 2)} %</b> · stress ≈ <b>${l > 1.003 ? fmtPa(s) : "0"}</b>${l > P.lb ? " · <b>would tear</b>" : ""}`;
+  } else if (st) {
+    $("pad-read").innerHTML = `peak strain <b>${st.lmax - 1 < 5e-4 ? "0" : sig((st.lmax - 1) * 100, 2)} %</b>`;
+  } else { $("pad-read").textContent = "liquid"; }
+  drawNet(now);
+  requestAnimationFrame(frame);
+}
+
+/* theme + resize */
+readColors();
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+const onTheme = () => { readColors(); drawSS(P); };
+if (mq.addEventListener) mq.addEventListener("change", onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+let rz;
+const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { buildPad(); buildNet(); drawSS(P); }, 80); });
+[pad.cv, net.cv, ss.cv].forEach(c => ro.observe(c));
+
+syncInputs(); buildPad(); recipeChanged();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
