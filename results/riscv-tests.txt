@@ -1,0 +1,52 @@
+test                      instr  reference    gate(JS)     verilator
+rv32ui-p-add            427    PASS         PASS         PASS
+rv32ui-p-addi           204    PASS         PASS         PASS
+rv32ui-p-and            447    PASS         PASS         PASS
+rv32ui-p-andi           160    PASS         PASS         PASS
+rv32ui-p-auipc          21     PASS         PASS         PASS
+rv32ui-p-beq            253    PASS         PASS         PASS
+rv32ui-p-bge            271    PASS         PASS         PASS
+rv32ui-p-bgeu           296    PASS         PASS         PASS
+rv32ui-p-blt            253    PASS         PASS         PASS
+rv32ui-p-bltu           278    PASS         PASS         PASS
+rv32ui-p-bne            253    PASS         PASS         PASS
+rv32ui-p-fence_i        261    PASS         PASS         PASS
+rv32ui-p-jal            17     PASS         PASS         PASS
+rv32ui-p-jalr           77     PASS         PASS         PASS
+rv32ui-p-lb             215    PASS         PASS         PASS
+rv32ui-p-lbu            215    PASS         PASS         PASS
+rv32ui-p-ld_st          925    PASS         PASS         PASS
+rv32ui-p-lh             231    PASS         PASS         PASS
+rv32ui-p-lhu            240    PASS         PASS         PASS
+rv32ui-p-lui            27     PASS         PASS         PASS
+rv32ui-p-lw             245    PASS         PASS         PASS
+rv32ui-p-ma_data        18     FAIL(test 3) FAIL(test 3) FAIL(test 3)
+rv32ui-p-or             450    PASS         PASS         PASS
+rv32ui-p-ori            167    PASS         PASS         PASS
+rv32ui-p-sb             416    PASS         PASS         PASS
+rv32ui-p-sh             469    PASS         PASS         PASS
+rv32ui-p-simple         3      PASS         PASS         PASS
+rv32ui-p-sll            455    PASS         PASS         PASS
+rv32ui-p-slli           203    PASS         PASS         PASS
+rv32ui-p-slt            421    PASS         PASS         PASS
+rv32ui-p-slti           199    PASS         PASS         PASS
+rv32ui-p-sltiu          199    PASS         PASS         PASS
+rv32ui-p-sltu           421    PASS         PASS         PASS
+rv32ui-p-sra            474    PASS         PASS         PASS
+rv32ui-p-srai           218    PASS         PASS         PASS
+rv32ui-p-srl            468    PASS         PASS         PASS
+rv32ui-p-srli           212    PASS         PASS         PASS
+rv32ui-p-st_ld          445    PASS         PASS         PASS
+rv32ui-p-sub            419    PASS         PASS         PASS
+rv32ui-p-sw             476    PASS         PASS         PASS
+rv32ui-p-xor            449    PASS         PASS         PASS
+rv32ui-p-xori           169    PASS         PASS         PASS
+rv32um-p-div            3      UNSUPPORTED  n/a          not run
+rv32um-p-divu           3      UNSUPPORTED  n/a          not run
+rv32um-p-mul            421    PASS         PASS         PASS
+rv32um-p-mulh           3      UNSUPPORTED  n/a          not run
+rv32um-p-mulhsu         3      UNSUPPORTED  n/a          not run
+rv32um-p-mulhu          3      UNSUPPORTED  n/a          not run
+rv32um-p-rem            3      UNSUPPORTED  n/a          not run
+rv32um-p-remu           3      UNSUPPORTED  n/a          not run
+PASS counts of 50: reference 42, gate(JS) 42, verilator 42

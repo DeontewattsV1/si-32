@@ -297,14 +297,14 @@
     "test": "rv32um-p-div",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
     "test": "rv32um-p-divu",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
@@ -318,35 +318,35 @@
     "test": "rv32um-p-mulh",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
     "test": "rv32um-p-mulhsu",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
     "test": "rv32um-p-mulhu",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
     "test": "rv32um-p-rem",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   },
   {
     "test": "rv32um-p-remu",
     "instructions": 3,
     "reference": "UNSUPPORTED",
-    "gateJS": "n/a (ref stopped)",
+    "gateJS": "n/a",
     "verilator": "not run"
   }
 ]
