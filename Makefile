@@ -28,6 +28,7 @@ lint: verilog
 	@echo "lint OK (UNUSEDSIGNAL list for dead gates in results/lint-unused.txt)"
 
 build/obj_sim/si32_sim: hw/rtl/si32_core.v hw/rtl/si32_cells.v hw/rtl/si32_soc_sim.v hw/sim/tb.cpp
+	@mkdir -p build
 	verilator --cc --exe --build -O3 -j 8 --x-assign 0 --x-initial 0 -Wno-UNUSEDSIGNAL -Wno-UNOPTPUBLIC -Ihw/rtl \
 	  --Mdir build/obj_sim --top-module si32_soc_sim hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/rtl/si32_soc_sim.v hw/sim/tb.cpp -o si32_sim > build/verilate.log
 sim: build/obj_sim/si32_sim

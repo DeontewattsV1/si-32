@@ -1,4 +1,4 @@
-name: OpenLane2 sky130 RTL-to-GDSII (CI-ready, manual)
+name: OpenLane2 sky130 RTL-to-GDSII (manual)
 # Full physical flow (floorplan, place, CTS, route, Magic DRC, KLayout DRC, Netgen LVS, GDSII)
 # for the Si-32 core on sky130A via LibreLane (OpenLane 2 successor) in its official container.
 # Not run locally (no prebuilt OpenROAD/Magic on the dev box); results appear as an artifact.
@@ -19,7 +19,8 @@ jobs:
       - name: Install LibreLane
         run: pip install librelane
       - name: Run RTL-to-GDSII (dockerized; PDK fetched by ciel)
-        run: librelane --dockerized --run-tag ci hw/openlane/config.json
+        # librelane --dockerized calls docker run -it; script(1) gives it the pseudo-TTY CI lacks.
+        run: script -q -e -c "librelane --dockerized --pdk sky130A --run-tag ci hw/openlane/config.json" /dev/null
       - name: Summarise area / DRC / LVS
         if: always()
         run: |
