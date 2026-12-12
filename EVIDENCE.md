@@ -99,7 +99,7 @@ M-unit stress program (tests/progs/csr-stress.s) for lockstep and mutants, Symbi
 | `make sta` | worst path 28.712 ns (instr[21] -> FF), slack +21.198 ns at 50 ns | results/sta-sky130.txt |
 | `make equiv` sky130 | Networks are equivalent (319.09 s) | results/equiv-sky130.txt |
 | `make equiv` ECP5 core | Networks are equivalent (477.57 s) | results/equiv-ecp5.txt |
-| LibreLane (GitHub Actions) | started in GitHub Actions (LibreLane 3.0.17 container); no die area, DRC, LVS or GDSII result recorded yet - see the Actions tab | results/openlane-metrics.txt |
+| LibreLane (GitHub Actions) | GitHub Actions run 48930171770 (LibreLane 3.0.17) got through synthesis, floorplan, placement and CTS, then failed global routing (GRT-0116 congestion). Retried with a pin-light top and 30% utilization (run 48932439640). No die area, DRC, LVS or GDSII result yet | results/openlane-metrics.txt |
 | Tools checked but not used | spike: not installed; NVIDIA DREAMPlace: needs a source build (PyTorch/CMake, CUDA optional), pip name is an empty 0.0.0 placeholder; NVDLA is accelerator RTL, not a verification tool; no GPU on this box | - |
 
 ## Hardening pass 3, 2026-12-11 (superseded by pass 4)

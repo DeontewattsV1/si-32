@@ -29,7 +29,7 @@ fault-injection hardening is claimed. RAM is not built from gates.
 | ECP5-85F | 7,922 TRELLIS_COMB (9%), 1,811 FF, 64 DP16KD; routed Fmax 30.26 MHz, run at 12.5 MHz |
 | ECP5 post-synthesis sim | synth_ecp5 netlist + DP16KD model in Verilator: PASS (3,643 clocks) |
 | sky130_fd_sc_hd (synthesis) | 11,541 cells, 94,083.98 µm² cell area, 1,449 dfrtp; pre-layout STA worst path 28.712 ns (slack +21.198 ns at 50 ns) |
-| sky130 physical design (LibreLane in GitHub Actions) | started in GitHub Actions (LibreLane 3.0.17 container); no die area, DRC, LVS or GDSII result recorded yet - see the Actions tab |
+| sky130 physical design (LibreLane in GitHub Actions) | GitHub Actions run 48930171770 (LibreLane 3.0.17) got through synthesis, floorplan, placement and CTS, then failed global routing (GRT-0116 congestion). Retried with a pin-light top and 30% utilization (run 48932439640). No die area, DRC, LVS or GDSII result yet |
 | Equivalence | exported netlist ≡ sky130 netlist, ≡ ECP5 core netlist (ABC dsec) |
 | Reproducible bitstream | two clean builds identical, sha256 eb1601dc…5cb8 |
 

@@ -11,8 +11,10 @@ Read this before citing any number from this repository. Numbers are from the
   routing, parasitic extraction, DRC, LVS, GDSII or power analysis has been run: no prebuilt
   OpenROAD/Magic was available locally and they were not compiled from source. A ready-to-run
   LibreLane (OpenLane 2) config (hw/openlane/config.json) and a manual GitHub Actions workflow
-  (.github/workflows/openlane.yml) now run in GitHub Actions (free CPU runner). No run had
-  finished when these docs were written, so there is no recorded die area, DRC, LVS or GDSII result yet. Real die area would be larger than the summed cell area.
+  (.github/workflows/openlane.yml) now run in GitHub Actions (free CPU runner). The first run
+  (48930171770) placed the design and built the clock tree but failed global routing (GRT-0116
+  congestion); a retry with a pin-light top (hw/openlane/si32_core_top.v) and 30% utilization is
+  run 48932439640. There is no recorded die area, DRC, LVS or GDSII result yet. Real die area would be larger than the summed cell area.
 - **Not run on a board.** The ULX3S (ECP5-85F) bitstream is built and routed (nextpnr timing
   passes at 12.5 MHz), but no one has loaded it onto hardware.
 - **Post-synthesis FPGA simulation uses a home-made block-RAM model.** Yosys' ECP5 cells_sim.v
