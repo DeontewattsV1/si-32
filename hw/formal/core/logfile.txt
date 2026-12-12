@@ -1,0 +1,2 @@
+SBY 20:21:30 [../../hw/formal/core] Removing directory '/workspace/si-32/hw/formal/core'.
+SBY 20:21:30 [../../hw/formal/core] Copy '/workspace/si-32/build/formal/hw/rtl/si32_cells.v' to '/workspace/si-32/build/formal/../../hw/formal/core/src/si32_cells.v'.

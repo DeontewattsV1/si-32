@@ -1,33 +1,33 @@
 {
-  "base": "http://127.0.0.1:44533/",
+  "base": "http://127.0.0.1:37315/",
   "demos": {
     "hello": {
       "ok": true,
-      "seconds": 0.091,
+      "seconds": 0.083,
       "verify": "495 cycles match the reference model; registers, RAM and console match at halt"
     },
     "primes": {
       "ok": true,
-      "seconds": 0.659,
+      "seconds": 0.629,
       "verify": "13,036 cycles match the reference model; registers, RAM and console match at halt"
     },
     "fact": {
       "ok": true,
-      "seconds": 0.08,
+      "seconds": 0.077,
       "verify": "401 cycles match the reference model; registers, RAM and console match at halt"
     },
     "mandel": {
       "ok": true,
-      "seconds": 99.682,
+      "seconds": 102.409,
       "verify": "368,470 cycles match the reference model; registers, RAM and console match at halt",
       "colours": 15
     }
   },
   "errors": [],
-  "loadMs": 419,
+  "loadMs": 414,
   "title": "Si-32 Gate-Level CPU",
-  "gates": "21,649",
-  "ffs": "1,417",
+  "gates": "21,874",
+  "ffs": "1,449",
   "custom": {
     "ok": true,
     "out": "42"

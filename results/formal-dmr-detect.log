@@ -1,0 +1,54 @@
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Removing directory '/workspace/si-32/build/formal/dmr_detect'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/../rtl/si32_cells.v' to '/workspace/si-32/build/formal/dmr_detect/src/si32_cells.v'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/../rtl/si32_core.v' to '/workspace/si-32/build/formal/dmr_detect/src/si32_core.v'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/../rtl/si32_nff.vh' to '/workspace/si-32/build/formal/dmr_detect/src/si32_nff.vh'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/../rtl/si32_dmr.v' to '/workspace/si-32/build/formal/dmr_detect/src/si32_dmr.v'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/dmr_props.sv' to '/workspace/si-32/build/formal/dmr_detect/src/dmr_props.sv'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] Copy '/workspace/si-32/hw/formal/../../build/formal/si32_core_inj.v' to '/workspace/si-32/build/formal/dmr_detect/src/si32_core_inj.v'.
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] engine_0: smtbmc yices
+SBY 20:26:29 [/workspace/si-32/build/formal/dmr_detect] base: starting process "cd /workspace/si-32/build/formal/dmr_detect/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 20:26:32 [/workspace/si-32/build/formal/dmr_detect] base: Warning: Deep recursion in AST simplifier.
+SBY 20:26:32 [/workspace/si-32/build/formal/dmr_detect] base: Does this design contain overly long or deeply nested expressions, or excessive recursion?
+SBY 20:26:46 [/workspace/si-32/build/formal/dmr_detect] base: finished (returncode=0)
+SBY 20:26:46 [/workspace/si-32/build/formal/dmr_detect] prep: starting process "cd /workspace/si-32/build/formal/dmr_detect/model; yosys -ql design_prep.log design_prep.ys"
+SBY 20:26:47 [/workspace/si-32/build/formal/dmr_detect] prep: finished (returncode=0)
+SBY 20:26:47 [/workspace/si-32/build/formal/dmr_detect] smt2: starting process "cd /workspace/si-32/build/formal/dmr_detect/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 20:26:48 [/workspace/si-32/build/formal/dmr_detect] smt2: finished (returncode=0)
+SBY 20:26:48 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: starting process "cd /workspace/si-32/build/formal/dmr_detect; yosys-smtbmc -s yices --presat --unroll --noprogress -t 4  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 20:26:48 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: starting process "cd /workspace/si-32/build/formal/dmr_detect; yosys-smtbmc -s yices --presat --unroll -i --noprogress -t 4  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+SBY 20:26:48 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:00:00  Solver: yices
+SBY 20:26:48 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:00:00  Solver: yices
+SBY 20:32:52 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:04  Checking assumptions in step 0..
+SBY 20:32:52 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:04  Checking assertions in step 0..
+SBY 20:32:52 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:04  Trying induction in step 4..
+SBY 20:33:03 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:15  Trying induction in step 3..
+SBY 20:33:04 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:15  Checking assumptions in step 1..
+SBY 20:33:04 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:16  Checking assertions in step 1..
+SBY 20:33:15 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:27  Trying induction in step 2..
+SBY 20:33:16 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:28  Checking assumptions in step 2..
+SBY 20:33:16 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:28  Checking assertions in step 2..
+SBY 20:33:27 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:38  Trying induction in step 1..
+SBY 20:33:29 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:40  Checking assumptions in step 3..
+SBY 20:33:29 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:41  Checking assertions in step 3..
+SBY 20:33:30 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: ##   0:06:42  Status: passed
+SBY 20:33:32 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: finished (returncode=0)
+SBY 20:33:32 [/workspace/si-32/build/formal/dmr_detect] engine_0.basecase: Status returned by engine for basecase: pass
+SBY 20:33:38 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:50  Trying induction in step 0..
+SBY 20:33:39 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:50  Temporal induction failed!
+SBY 20:33:39 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:50  Assert failed in dmr_props: dmr_props.sv:14.106-14.120 (_witness_.check_dmr_props_sv_14_assert_7274)
+SBY 20:33:39 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:06:50  Writing trace to VCD file: engine_0/trace_induct.vcd
+SBY 20:34:07 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:07:19  Writing trace to Verilog testbench: engine_0/trace_induct_tb.v
+SBY 20:34:07 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:07:19  Writing trace to constraints file: engine_0/trace_induct.smtc
+SBY 20:34:08 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:07:19  Writing trace to Yosys witness file: engine_0/trace_induct.yw
+SBY 20:34:08 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: ##   0:07:20  Status: failed
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: finished (returncode=1)
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] engine_0.induction: Status returned by engine for induction: FAIL
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary: Elapsed clock time [H:MM:SS (secs)]: 0:07:40 (460)
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary: Elapsed process time [H:MM:SS (secs)]: 0:14:42 (882)
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary: engine_0 (smtbmc yices) returned pass for basecase
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary: engine_0 (smtbmc yices) returned FAIL for induction
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary: counterexample trace [induction]: /workspace/si-32/build/formal/dmr_detect/engine_0/trace_induct.vcd
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] summary:   failed assertion dmr_props._witness_.check_dmr_props_sv_14_assert_7274 at dmr_props.sv:14.106-14.120
+SBY 20:34:09 [/workspace/si-32/build/formal/dmr_detect] DONE (UNKNOWN, rc=4)
+SBY 20:34:09 The following tasks failed: ['detect']
+EXIT 4

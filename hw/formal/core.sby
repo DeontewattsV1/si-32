@@ -1,0 +1,17 @@
+[options]
+mode prove
+depth 3
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog si32_cells.v si32_core.v
+read_verilog -sv -formal core_props.sv
+prep -top core_props
+
+[files]
+../rtl/si32_cells.v
+../rtl/si32_core.v
+../rtl/si32_nff.vh
+core_props.sv

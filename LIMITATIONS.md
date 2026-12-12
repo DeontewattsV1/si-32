@@ -1,7 +1,7 @@
 # Limitations
 
 Read this before citing any number from this repository. Numbers are from the
-2026-12-11 local run (EVIDENCE.md, "Hardening pass 3").
+2026-12-11 local run (EVIDENCE.md, "Hardening pass 4").
 
 ## What Si-32 is not
 
@@ -11,8 +11,8 @@ Read this before citing any number from this repository. Numbers are from the
   routing, parasitic extraction, DRC, LVS, GDSII or power analysis has been run: no prebuilt
   OpenROAD/Magic was available locally and they were not compiled from source. A ready-to-run
   LibreLane (OpenLane 2) config (hw/openlane/config.json) and a manual GitHub Actions workflow
-  (.github/workflows/openlane.yml) exist but have not been run, so there is no die area, DRC,
-  LVS or GDSII result yet. Real die area would be larger than the summed cell area.
+  (.github/workflows/openlane.yml) now run in GitHub Actions (free CPU runner). No run had
+  finished when these docs were written, so there is no recorded die area, DRC, LVS or GDSII result yet. Real die area would be larger than the summed cell area.
 - **Not run on a board.** The ULX3S (ECP5-85F) bitstream is built and routed (nextpnr timing
   passes at 12.5 MHz), but no one has loaded it onto hardware.
 - **Post-synthesis FPGA simulation uses a home-made block-RAM model.** Yosys' ECP5 cells_sim.v
@@ -29,14 +29,17 @@ Read this before citing any number from this repository. Numbers are from the
 - RV32IM plus a minimal machine-mode Zicsr subset: mstatus (MIE, MPIE; MPP reads as 3), misa
   (0x40001100, writes ignored), mtvec (direct mode only), mepc, mcause, mtval, mscratch,
   mhartid/mvendorid/marchid/mimpid/mconfigptr (read-only, 0), 64-bit mcycle/minstret (+h halves,
-  writable) and read-only cycle/instret/cycleh/instreth, mie (MSIE/MTIE/MEIE storage), mip (reads 0); csrrw/csrrs/csrrc and the immediate forms; mret; ecall (cause 11),
+  writable) and read-only cycle/instret/cycleh/instreth, mie (MSIE/MTIE/MEIE storage), mip (reads 0),
+  pmpaddr0 (32-bit storage, G=0) with pmpcfg0-3 / pmpaddr1-15 reading 0 (every PMP entry hard-wired OFF,
+  so nothing is enforced), and trigger CSRs tselect/tdata1-3 reading 0 (tdata1 type 0: no hardware
+  breakpoints implemented); csrrw/csrrs/csrrc and the immediate forms; mret; ecall (cause 11),
   ebreak (cause 3), illegal instruction (cause 2, mtval = the instruction), and misaligned
   jump/branch target (cause 0, mtval = target). Accessing any other CSR is illegal.
 - **Halt convention:** a trap taken while mtvec = 0 stops the clock with the PC on the
   trapping instruction (no CSR update). This keeps the demos and riscv-tests halting on ebreak.
 - **No interrupts are ever taken:** mie is stored but there is no timer, software or external
-  interrupt source (mip is 0). No U/S modes, no PMP, no debug triggers. wfi is a no-op.
-  rv32mi: 14/16 pass; breakpoint (needs tselect/tdata triggers) and pmpaddr (needs PMP) fail.
+  interrupt source (mip is 0). No U/S modes, no PMP enforcement, no hardware breakpoints. wfi is a no-op.
+  rv32mi passes 16/16: breakpoint.S accepts "no trigger implemented", pmpaddr.S accepts G=0 storage.
 - Misaligned loads/stores are done in hardware: an access crossing a word boundary takes two
   bus accesses (one extra stall clock). `rv32ui-p-ma_data` passes.
 - RV32M runs in a shared sequential unit (shift-add multiply, restoring divide): every M
@@ -51,10 +54,13 @@ Read this before citing any number from this repository. Numbers are from the
 - **Oracle:** RefCPU and buildCPU share a file and author. Independent checks: the official
   riscv-tests (50/50) and Unicorn (QEMU RISC-V CPU) per-instruction replay of 114/114 cases.
   The CSR/trap program (tests/progs/traps.s) is checked against hand-derived expected output,
-  not against Unicorn; the official rv32mi suite (14/16) runs on all three models but not in
+  not against Unicorn; the official rv32mi suite (16/16) runs on all three models but not in
   Unicorn (the oracle skips CSR/trap programs).
-- **Stimulus strength:** 300 single stuck-input faults, 210 detected (70.0%) by 9 programs.
+- **Stimulus strength:** 300 single stuck-input faults, 241 detected (80.3%) by 10 programs (incl. tests/progs/csr-stress.s).
   Undetected faults were not proven redundant.
+- **Formal properties (SymbiYosys):** k-induction proofs on the netlist cover only the listed
+  properties (reset clears state, PC alignment, no simultaneous read/write, DMR no-false-alarm and
+  single-upset detection). They are not an ISA-level proof (no riscv-formal / Sail model).
 - **Formal equivalence:** ABC dsec of the exported netlist vs its sky130 mapping (with dfrtp
   reset flops, after Yosys async2sync on both sides) is proven, and so is the exported netlist vs a core-only
   synth_ecp5 run (Yosys ECP5 cell models). Nothing covers the flattened bitstream netlist

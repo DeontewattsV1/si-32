@@ -1,88 +1,88 @@
 {
   "mutants": 300,
-  "detected": 210,
-  "rate": 0.7,
-  "programsPerMutant": 9,
+  "detected": 241,
+  "rate": 0.8033,
+  "programsPerMutant": 10,
   "missedSample": [
     {
-      "gate": 253,
+      "gate": 256,
       "side": "A"
     },
     {
-      "gate": 16541,
+      "gate": 15383,
       "side": "B"
     },
     {
-      "gate": 13517,
+      "gate": 14332,
       "side": "B"
     },
     {
-      "gate": 17917,
+      "gate": 15842,
+      "side": "B"
+    },
+    {
+      "gate": 16155,
+      "side": "B"
+    },
+    {
+      "gate": 203,
       "side": "A"
     },
     {
-      "gate": 15225,
-      "side": "B"
-    },
-    {
-      "gate": 7290,
+      "gate": 13793,
       "side": "A"
     },
     {
-      "gate": 14185,
+      "gate": 13537,
       "side": "B"
     },
     {
-      "gate": 14053,
+      "gate": 15680,
       "side": "B"
     },
     {
-      "gate": 12864,
+      "gate": 14217,
       "side": "B"
     },
     {
-      "gate": 17720,
+      "gate": 13658,
+      "side": "B"
+    },
+    {
+      "gate": 11088,
+      "side": "B"
+    },
+    {
+      "gate": 13328,
+      "side": "B"
+    },
+    {
+      "gate": 10915,
+      "side": "B"
+    },
+    {
+      "gate": 10433,
+      "side": "B"
+    },
+    {
+      "gate": 9554,
+      "side": "B"
+    },
+    {
+      "gate": 15165,
       "side": "A"
     },
     {
-      "gate": 16354,
+      "gate": 8554,
       "side": "B"
     },
     {
-      "gate": 201,
+      "gate": 15870,
+      "side": "B"
+    },
+    {
+      "gate": 12997,
       "side": "A"
-    },
-    {
-      "gate": 13651,
-      "side": "A"
-    },
-    {
-      "gate": 15519,
-      "side": "B"
-    },
-    {
-      "gate": 14071,
-      "side": "B"
-    },
-    {
-      "gate": 13517,
-      "side": "B"
-    },
-    {
-      "gate": 10974,
-      "side": "B"
-    },
-    {
-      "gate": 14254,
-      "side": "B"
-    },
-    {
-      "gate": 13190,
-      "side": "B"
-    },
-    {
-      "gate": 17225,
-      "side": "B"
     }
   ]
 }

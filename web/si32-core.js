@@ -200,7 +200,7 @@ function buildCPU() {
   const maFF = c.dff(), savFF = ffs(32);
   c.setBlock("CSR file");
   const mieFF = c.dff(), mpieFF = c.dff(), tvecFF = ffs(30), epcFF = ffs(30), causeFF = ffs(32), tvalFF = ffs(32), scrFF = ffs(32);
-  const cycFF = ffs(64), insFF = ffs(64), mieRFF = ffs(3);          // mcycle, minstret, mie.{MSIE,MTIE,MEIE}
+  const cycFF = ffs(64), insFF = ffs(64), mieRFF = ffs(3), pmpFF = ffs(32);   // pmpFF = pmpaddr0          // mcycle, minstret, mie.{MSIE,MTIE,MEIE}
   const mtvecQ = [ZERO, ZERO, ...qs(tvecFF)], mepcQ = [ZERO, ZERO, ...qs(epcFF)];
 
   // ---- pins ----
@@ -233,7 +233,11 @@ function buildCPU() {
   const sMIE = cs(0x304), sMIP = cs(0x344), sMCYC = cs(0xB00), sMINS = cs(0xB02), sMCYCH = cs(0xB80), sMINSH = cs(0xB82);
   const sCYC = cs(0xC00), sINS = cs(0xC02), sCYCH = cs(0xC80), sINSH = cs(0xC82);
   const sID = orReduce(c, [cs(0xF11), cs(0xF12), cs(0xF13), cs(0xF15)]);   // mvendorid marchid mimpid mconfigptr: read-only 0
-  const known = orReduce(c, [sMST, sISA, sTVEC, sSCR, sEPC, sCAU, sTVAL, sHART, sMIE, sMIP, sMCYC, sMINS, sMCYCH, sMINSH, sCYC, sINS, sCYCH, sINSH, sID]);
+  // pmpaddr0 (32-bit WARL storage, G=0); pmpcfg0-3, pmpaddr1-15 and trigger CSRs tselect/tdata1-3:
+  // read 0, writes ignored (PMP entries hard-wired OFF; tdata1 type 0 = no trigger implemented)
+  const sPMPA0 = cs(0x3B0);
+  const sZW = orReduce(c, [match(c, csrA.slice(2), 0x3A0 >> 2), AND(c, match(c, csrA.slice(4), 0x3B), NOT(c, sPMPA0)), match(c, csrA.slice(2), 0x7A0 >> 2)]);
+  const known = orReduce(c, [sPMPA0, sZW, sMST, sISA, sTVEC, sSCR, sEPC, sCAU, sTVAL, sHART, sMIE, sMIP, sMCYC, sMINS, sMCYCH, sMINSH, sCYC, sINS, sCYCH, sINSH, sID]);
   const readOnly = orReduce(c, [sHART, sCYC, sINS, sCYCH, sINSH, sID]);
   const csrWr = OR(c, match(c, f3.slice(0, 2), 1), orReduce(c, rs1));
   const bad = [
@@ -351,7 +355,7 @@ function buildCPU() {
   const cyc = qs(cycFF), ins = qs(insFF), mieV = fill(32, ZERO);
   mieV[3] = mieRFF[0].q; mieV[7] = mieRFF[1].q; mieV[11] = mieRFF[2].q;
   const srcs = [[sMIE, mieV], [OR(c, sMCYC, sCYC), cyc.slice(0, 32)], [OR(c, sMCYCH, sCYCH), cyc.slice(32)],
-    [OR(c, sMINS, sINS), ins.slice(0, 32)], [OR(c, sMINSH, sINSH), ins.slice(32)], [sMST, mst], [sISA, misa], [sTVEC, mtvecQ], [sSCR, qs(scrFF)], [sEPC, mepcQ], [sCAU, qs(causeFF)], [sTVAL, qs(tvalFF)]];
+    [OR(c, sMINS, sINS), ins.slice(0, 32)], [OR(c, sMINSH, sINSH), ins.slice(32)], [sMST, mst], [sISA, misa], [sTVEC, mtvecQ], [sSCR, qs(scrFF)], [sEPC, mepcQ], [sCAU, qs(causeFF)], [sTVAL, qs(tvalFF)], [sPMPA0, qs(pmpFF)]];
   const old = Array.from({ length: 32 }, (_, i) => orReduce(c, srcs.map(([s, v]) => AND(c, s, v[i]))));
   const src = muxBus(c, f3[2], rv1, [...rs1, ...fill(27, ZERO)]);
   const isRW = match(c, f3.slice(0, 2), 1);
@@ -387,6 +391,7 @@ function buildCPU() {
   causeFF.forEach((f, k) => c.connect(f, MUX(c, takeTrap, MUX(c, wr(sCAU), f.q, nv[k]), cause[k])));
   tvalFF.forEach((f, k) => c.connect(f, MUX(c, takeTrap, MUX(c, wr(sTVAL), f.q, nv[k]), tval[k])));
   scrFF.forEach((f, k) => c.connect(f, MUX(c, wr(sSCR), f.q, nv[k])));
+  pmpFF.forEach((f, k) => c.connect(f, MUX(c, wr(sPMPA0), f.q, nv[k])));
   [3, 7, 11].forEach((b, k) => c.connect(mieRFF[k], MUX(c, wr(sMIE), mieRFF[k].q, nv[b])));
   // mcycle counts every clock, minstret every retired instruction; a CSR write wins
   const inc64 = (X, en) => { let cy = en; return X.map(x => { const h = halfAdder(c, x, cy); cy = h.co; return h.s; }); };
@@ -535,7 +540,7 @@ class Bus {
    ===================================================================== */
 class RefCPU {
   constructor(bus) { this.bus = bus; this.x = new Int32Array(32); this.reset(); }
-  reset() { this.x.fill(0); this.pc = 0; this.halted = false; this.csr = { mie: 0, mpie: 0, mtvec: 0, mepc: 0, mcause: 0, mtval: 0, mscratch: 0, mieR: 0, cyc: 0n, ins: 0n }; }
+  reset() { this.x.fill(0); this.pc = 0; this.halted = false; this.csr = { mie: 0, mpie: 0, mtvec: 0, mepc: 0, mcause: 0, mtval: 0, mscratch: 0, mieR: 0, cyc: 0n, ins: 0n, pmp: 0 }; }
   step() {
     if (this.halted) return false;
     const bus = this.bus, x = this.x, K = this.csr, pc = this.pc, ins = bus.read32(pc);
@@ -561,11 +566,12 @@ class RefCPU {
         default: return p & q;
       }
     };
-    const CSRS = [0x300, 0x301, 0x305, 0x340, 0x341, 0x342, 0x343, 0xF14, 0x304, 0x344, 0xB00, 0xB02, 0xB80, 0xB82, 0xC00, 0xC02, 0xC80, 0xC82, 0xF11, 0xF12, 0xF13, 0xF15];
+    const CSRS = [0x300, 0x301, 0x305, 0x340, 0x341, 0x342, 0x343, 0xF14, 0x304, 0x344, 0xB00, 0xB02, 0xB80, 0xB82, 0xC00, 0xC02, 0xC80, 0xC82, 0xF11, 0xF12, 0xF13, 0xF15,
+      0x3A0, 0x3A1, 0x3A2, 0x3A3, 0x7A0, 0x7A1, 0x7A2, 0x7A3, ...Array.from({ length: 16 }, (_, i) => 0x3B0 + i)];
     const RO = [0xF14, 0xC00, 0xC02, 0xC80, 0xC82, 0xF11, 0xF12, 0xF13, 0xF15];
     const lo32 = v => Number(v & 0xFFFFFFFFn), hi32 = v => Number((v >> 32n) & 0xFFFFFFFFn);
     const rdCsr = n => n === 0x300 ? (K.mie << 3) | (K.mpie << 7) | 0x1800 : n === 0x301 ? 0x40001100 : n === 0x305 ? K.mtvec : n === 0x340 ? K.mscratch
-      : n === 0x341 ? K.mepc : n === 0x342 ? K.mcause : n === 0x343 ? K.mtval : n === 0x304 ? K.mieR
+      : n === 0x341 ? K.mepc : n === 0x342 ? K.mcause : n === 0x343 ? K.mtval : n === 0x304 ? K.mieR : n === 0x3B0 ? K.pmp
       : n === 0xB00 || n === 0xC00 ? lo32(K.cyc) : n === 0xB80 || n === 0xC80 ? hi32(K.cyc)
       : n === 0xB02 || n === 0xC02 ? lo32(K.ins) : n === 0xB82 || n === 0xC82 ? hi32(K.ins) : 0;
     switch (op) {
@@ -639,6 +645,7 @@ class RefCPU {
           else if (n === 0x305) K.mtvec = (nv & ~3) >>> 0;
           else if (n === 0x341) K.mepc = (nv & ~3) >>> 0;
           else if (n === 0x304) K.mieR = nv & 0x888;
+          else if (n === 0x3B0) K.pmp = nv >>> 0;
           else if (n === 0xB00) { K.cyc = (K.cyc & 0xFFFFFFFF00000000n) | BigInt(nv); wCyc = true; }
           else if (n === 0xB80) { K.cyc = (K.cyc & 0xFFFFFFFFn) | (BigInt(nv) << 32n); wCyc = true; }
           else if (n === 0xB02) { K.ins = (K.ins & 0xFFFFFFFF00000000n) | BigInt(nv); wIns = true; }
@@ -755,7 +762,7 @@ function assemble(src) {
     if (off & 1 || off < -(1 << 20) || off >= (1 << 20)) throw new Error("jump target out of range");
     return ((((off >> 20) & 1) << 31) | (((off >> 1) & 1023) << 21) | (((off >> 11) & 1) << 20) | (((off >> 12) & 255) << 12) | (rd << 7) | 0x6F) >>> 0;
   };
-  const CSRN = { mie: 0x304, mip: 0x344, mcycle: 0xB00, minstret: 0xB02, mcycleh: 0xB80, minstreth: 0xB82, cycle: 0xC00, instret: 0xC02, cycleh: 0xC80, instreth: 0xC82, mstatus: 0x300, misa: 0x301, mtvec: 0x305, mscratch: 0x340, mepc: 0x341, mcause: 0x342, mtval: 0x343, mhartid: 0xF14 };
+  const CSRN = { mie: 0x304, mip: 0x344, mcycle: 0xB00, minstret: 0xB02, mcycleh: 0xB80, minstreth: 0xB82, cycle: 0xC00, instret: 0xC02, cycleh: 0xC80, instreth: 0xC82, mstatus: 0x300, misa: 0x301, mtvec: 0x305, mscratch: 0x340, mepc: 0x341, mcause: 0x342, mtval: 0x343, mhartid: 0xF14, pmpcfg0: 0x3A0, pmpaddr0: 0x3B0, tselect: 0x7A0, tdata1: 0x7A1, tdata2: 0x7A2, tdata3: 0x7A3 };
   const CSRI = { csrrw: 1, csrrs: 2, csrrc: 3, csrrwi: 5, csrrsi: 6, csrrci: 7 };
   const csrNum = t => { t = t.trim().toLowerCase(); return t in CSRN ? CSRN[t] : val(t) & 0xFFF; };
   const encCSR = (f3, rd, csr, s) => ((csr << 20) | (s << 15) | (f3 << 12) | (rd << 7) | 0x73) >>> 0;

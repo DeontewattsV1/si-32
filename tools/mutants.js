@@ -12,13 +12,14 @@ const progs = [];
 for (let i = 0; i < 6; i++) { const p = gen(1000 + i, 400); progs.push(makeImage(S.assemble(p.src).bytes, p)); }
 for (const id of ["hello", "fact"]) progs.push(makeImage(S.assemble(PROGRAMS.find(p => p.id === id).src).bytes));
 progs.push(makeImage(S.assemble(require("fs").readFileSync(__dirname + "/../tests/progs/traps.s", "utf8")).bytes));   // CSR/trap/misaligned/M coverage
+progs.push(makeImage(S.assemble(require("fs").readFileSync(__dirname + "/../tests/progs/csr-stress.s", "utf8")).bytes));   // counters carry chains, every CSR, M-unit edges
 const nGates = new S.GateCPU(new S.Bus()).n;
 let detected = 0; const missed = [];
 for (let m = 0; m < M; m++) {
   const gi = Math.floor(r() * nGates), side = r() < 0.5 ? "A" : "B";
   let hit = false;
   for (const img of progs) {
-    const res = run(img, { max: 20000, mutate: G => { G[side][gi] = 1; } });
+    const res = run(img, { max: 40000, mutate: G => { G[side][gi] = 1; } });
     if (res.mismatch || !res.halted) { hit = true; break; }
   }
   if (hit) detected++; else missed.push({ gate: gi, side });

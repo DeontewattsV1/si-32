@@ -1,8 +1,8 @@
 # Si-32 build and verification. Tools: see TOOLCHAIN and scripts/setup-tools.sh.
 SHELL := /bin/bash
-.PHONY: dmr-test traps-test oracle fpga-post-synth-sim sta all node mutants verilog check-export lint sim lockstep riscv-tests fpga-sim fpga repro sky130 equiv web-test clean
+.PHONY: formal dmr-test traps-test oracle fpga-post-synth-sim sta all node mutants verilog check-export lint sim lockstep riscv-tests fpga-sim fpga repro sky130 equiv web-test clean
 
-all: node verilog lint lockstep riscv-tests traps-test oracle fpga-sim fpga-post-synth-sim fpga repro sky130 sta equiv dmr-test
+all: node verilog lint lockstep riscv-tests traps-test oracle fpga-sim fpga-post-synth-sim fpga repro sky130 sta equiv dmr-test formal
 
 node:                       ## headless counts, 4 demos, 60 random programs, speed
 	@mkdir -p results
@@ -94,3 +94,11 @@ dmr-test: verilog           ## DMR wrapper: fault-free run + single flip-flop up
 	  hw/rtl/si32_cells.v hw/rtl/si32_core.v build/si32_core_inj.v hw/rtl/si32_dmr.v hw/rtl/si32_soc_sim.v hw/sim/tb_dmr.cpp -o tb_dmr > build/verilate-dmr.log
 	node tools/mkcase.js demo:fact build/cases > /dev/null
 	set -o pipefail; build/obj_dmr/tb_dmr 300 $$(sed -n "s/.define SI32_NFF //p" hw/rtl/si32_nff.vh) +MEM=build/cases/demo-fact.hex | tee results/dmr-test.txt
+
+formal: verilog          ## SymbiYosys k-induction proofs on the core netlist and the DMR wrapper
+	@mkdir -p build/formal results
+	node tools/export-verilog.js --inject > build/formal/si32_core_inj.v
+	cd hw/formal && sby -f -d ../../build/formal/core core.sby > ../../results/formal-core.log
+	cd hw/formal && sby -f --prefix ../../build/formal/dmr dmr.sby nofalse > ../../results/formal-dmr-nofalse.log
+	cd hw/formal && sby -f --prefix ../../build/formal/dmr dmr.sby detect > ../../results/formal-dmr-detect.log
+	@grep -h "DONE" results/formal-*.log

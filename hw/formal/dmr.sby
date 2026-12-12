@@ -1,0 +1,30 @@
+# detect is bounded (BMC, 4 clocks from reset): its k-induction failed on an unreachable start state.
+[tasks]
+nofalse
+detect
+
+[options]
+nofalse: mode prove
+detect: mode bmc
+nofalse: depth 3
+detect: depth 4
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog si32_cells.v si32_core.v
+detect: read_verilog si32_core_inj.v
+nofalse: read_verilog si32_dmr.v
+detect: read_verilog -DSI32_DMR_INJECT si32_dmr.v
+nofalse: read_verilog -sv -formal dmr_props.sv
+detect: read_verilog -sv -formal -DSI32_DMR_INJECT dmr_props.sv
+prep -top dmr_props
+
+[files]
+../rtl/si32_cells.v
+../rtl/si32_core.v
+../rtl/si32_nff.vh
+../rtl/si32_dmr.v
+dmr_props.sv
+detect: ../../build/formal/si32_core_inj.v

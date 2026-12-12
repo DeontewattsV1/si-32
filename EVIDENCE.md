@@ -72,7 +72,37 @@ Filled in from the CI run that built the release; see the release notes.
 - Board runs with the serial log captured, and the bitstream digest bound into that log.
 - Everything in the original essay about coded logic, alarms, TVLA and CPA: not started.
 
-## Hardening pass 3, 2026-12-11 (local, CPU-only; current)
+## Hardening pass 4, 2026-12-11 (local, CPU-only; current)
+
+Adds pmpaddr0 + hard-wired-OFF PMP config, zero-trigger debug CSRs (rv32mi 16/16), a CSR/counter/
+M-unit stress program (tests/progs/csr-stress.s) for lockstep and mutants, SymbiYosys proofs
+(make formal), and the LibreLane physical flow in GitHub Actions. All numbers re-measured.
+
+| Check | Result | Artifact |
+|---|---|---|
+| Gate netlist | 21,874 NAND2, 0 dead (466 pruned), 1,449 DFF; ~122,272 transistors (estimate) | results/node-all.json |
+| `node tools/si32.js all` | 4/4 demos, 60/60 random (73,066 instr) PASS; mandel 4,012 instr/s (CPU shared with other jobs) | results/node-all.json |
+| `make lint` | clean; 0 UNUSEDSIGNAL | results/lint-unused.txt |
+| `make traps-test` | PASS | results/traps-test.txt |
+| `make riscv-tests` | rv32ui 42/42, rv32um 8/8, rv32mi **16/16** = **66/66** on RefCPU, JS gates and Verilator | results/riscv-tests.txt |
+| `make lockstep` | 66/66 programs (4 demos, traps.s, csr-stress.s, 60 random), 460,211 instructions | results/verilator-lockstep.log |
+| `make oracle` (Unicorn) | 114/114 (CSR/trap programs skipped) | results/oracle-unicorn.txt |
+| `make formal` core | PASS by k-induction (depth 3, yices): reset clears all 1,449 FFs and pc; pc[1:0]==0 always; never we && re | results/formal-core.log |
+| `make formal` DMR | no-false-alarm (alarm stays 0 with identical inputs): PASS by k-induction (depth 3, ~11.6 min). Single-upset detection within 2 clocks: BMC from reset to depth 4 PASS; k-induction FAILED on an unreachable start state, so this one is bounded only | results/formal-dmr-*.log |
+| `make dmr-test` | 300/300 single-FF upsets detected, latency 2 clocks | results/dmr-test.txt |
+| `tools/mutants.js 300 7` | 241/300 stuck-input faults detected (80.33%), 10 programs incl. csr-stress.s; was 210/300 (70.0%) | results/mutants.json |
+| `make fpga-sim` | hello + print PASS | results/fpga-sim.log |
+| `make fpga-post-synth-sim` | PASS (80 CCU2C, 64 DP16KD, 7,260 LUT4, 1,803 TRELLIS_FF), 3,643 clocks | results/fpga-post-synth-sim.log |
+| `make fpga` | routed Fmax 30.26 MHz, PASS at 12.5 MHz; TRELLIS_COMB 7,922/83,640 (9%), TRELLIS_FF 1,811, DP16KD 64/208 | results/nextpnr-report.json |
+| `make repro` | identical; si32_ulx3s.bit sha256 eb1601dcb745430b64981a3ec9afce10ffbaa3d6c9dffde86689354e0cd05cb8 | results/repro-local.txt |
+| `make sky130` | 11,541 cells, 94,083.98 um^2 (38.54% sequential), 1,449 dfrtp_1 | results/sky130-area.txt |
+| `make sta` | worst path 28.712 ns (instr[21] -> FF), slack +21.198 ns at 50 ns | results/sta-sky130.txt |
+| `make equiv` sky130 | Networks are equivalent (319.09 s) | results/equiv-sky130.txt |
+| `make equiv` ECP5 core | Networks are equivalent (477.57 s) | results/equiv-ecp5.txt |
+| LibreLane (GitHub Actions) | started in GitHub Actions (LibreLane 3.0.17 container); no die area, DRC, LVS or GDSII result recorded yet - see the Actions tab | results/openlane-metrics.txt |
+| Tools checked but not used | spike: not installed; NVIDIA DREAMPlace: needs a source build (PyTorch/CMake, CUDA optional), pip name is an empty 0.0.0 placeholder; NVDLA is accelerator RTL, not a verification tool; no GPU on this box | - |
+
+## Hardening pass 3, 2026-12-11 (superseded by pass 4)
 
 Adds 64-bit mcycle/minstret (+ read-only cycle/instret aliases), mie/mip, read-only ID CSRs, the
 official rv32mi suite, and a passing ECP5 post-synthesis simulation. Every hardware number was

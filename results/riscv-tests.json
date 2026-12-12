@@ -1,112 +1,112 @@
 [
   {
     "test": "rv32mi-p-breakpoint",
-    "instructions": 112,
-    "reference": "FAIL(test 2)",
-    "gateJS": "FAIL(test 2)",
-    "verilator": "FAIL(test 2)"
+    "instructions": 119,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-csr",
-    "instructions": 168,
+    "instructions": 170,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-illegal",
-    "instructions": 120,
-    "reference": "PASS",
-    "gateJS": "PASS",
-    "verilator": "PASS"
-  },
-  {
-    "test": "rv32mi-p-instret_overflow",
-    "instructions": 108,
-    "reference": "PASS",
-    "gateJS": "PASS",
-    "verilator": "PASS"
-  },
-  {
-    "test": "rv32mi-p-lh-misaligned",
-    "instructions": 100,
-    "reference": "PASS",
-    "gateJS": "PASS",
-    "verilator": "PASS"
-  },
-  {
-    "test": "rv32mi-p-lw-misaligned",
     "instructions": 122,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
+    "test": "rv32mi-p-instret_overflow",
+    "instructions": 110,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32mi-p-lh-misaligned",
+    "instructions": 102,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
+    "test": "rv32mi-p-lw-misaligned",
+    "instructions": 124,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
+  },
+  {
     "test": "rv32mi-p-ma_addr",
-    "instructions": 184,
+    "instructions": 186,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-ma_fetch",
-    "instructions": 237,
+    "instructions": 239,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-mcsr",
-    "instructions": 101,
+    "instructions": 103,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-pmpaddr",
-    "instructions": 101,
-    "reference": "FAIL(test 1)",
-    "gateJS": "FAIL(test 1)",
-    "verilator": "FAIL(test 1)"
+    "instructions": 97,
+    "reference": "PASS",
+    "gateJS": "PASS",
+    "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-sbreak",
-    "instructions": 109,
+    "instructions": 111,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-scall",
-    "instructions": 98,
+    "instructions": 100,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-sh-misaligned",
-    "instructions": 112,
+    "instructions": 114,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-shamt",
-    "instructions": 109,
+    "instructions": 111,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-sw-misaligned",
-    "instructions": 138,
+    "instructions": 140,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"
   },
   {
     "test": "rv32mi-p-zicntr",
-    "instructions": 150,
+    "instructions": 152,
     "reference": "PASS",
     "gateJS": "PASS",
     "verilator": "PASS"

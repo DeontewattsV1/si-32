@@ -18,17 +18,20 @@ fault-injection hardening is claimed. RAM is not built from gates.
 
 | | |
 |---|---|
-| NAND gates / flip-flops | 21,649 / 1,417 (431 dead gates pruned, 0 remaining) |
+| NAND gates / flip-flops | 21,874 / 1,449 (466 dead gates pruned, 0 remaining) |
 | Lockstep, JS gates vs reference | 4 demos + 60 random RV32IM programs (73,066 instr), all pass |
-| Lockstep, Verilator netlist vs reference | 65/65 programs (demos, traps.s, 60 random), 455,616 instructions |
-| riscv-tests | rv32ui 42/42, rv32um 8/8 (50/50 required), rv32mi 14/16 (breakpoint and pmpaddr need debug triggers / PMP) on reference, JS gates and Verilator |
+| Lockstep, Verilator netlist vs reference | 66/66 programs (4 demos, traps.s, csr-stress.s, 60 random), 460,211 instructions |
+| riscv-tests | rv32ui 42/42, rv32um 8/8, rv32mi 16/16 (66/66) on reference, JS gates and Verilator |
 | Unicorn (QEMU) oracle | 114/114 cases agree per instruction |
-| DMR fault detection | 300/300 single flip-flop upsets detected, 2-clock latency |
-| ECP5-85F | 7,710 TRELLIS_COMB (9%), 1,779 FF, 64 DP16KD; routed Fmax 31.52 MHz, run at 12.5 MHz |
+| Formal (SymbiYosys, k-induction) | core: reset clears all state, PC word-aligned, never read+write together; DMR: no false alarm with identical inputs (proved, k-induction); a single flip-flop upset in core B raises alarm within 2 clocks (bounded, BMC 4 clocks from reset) |
+| DMR fault detection (simulation) | 300/300 single flip-flop upsets detected, 2-clock latency |
+| Mutant detection | 241/300 (80.3%) with 10 programs (was 210/300); 85% target not reached |
+| ECP5-85F | 7,922 TRELLIS_COMB (9%), 1,811 FF, 64 DP16KD; routed Fmax 30.26 MHz, run at 12.5 MHz |
 | ECP5 post-synthesis sim | synth_ecp5 netlist + DP16KD model in Verilator: PASS (3,643 clocks) |
-| sky130_fd_sc_hd | 11,381 cells, 92,454.92 µm² cell area, 1,416 dfrtp; pre-layout STA worst path 30.106 ns (slack +19.8 ns at 50 ns). No place and route run locally (OpenLane2 workflow is CI-ready) |
+| sky130_fd_sc_hd (synthesis) | 11,541 cells, 94,083.98 µm² cell area, 1,449 dfrtp; pre-layout STA worst path 28.712 ns (slack +21.198 ns at 50 ns) |
+| sky130 physical design (LibreLane in GitHub Actions) | started in GitHub Actions (LibreLane 3.0.17 container); no die area, DRC, LVS or GDSII result recorded yet - see the Actions tab |
 | Equivalence | exported netlist ≡ sky130 netlist, ≡ ECP5 core netlist (ABC dsec) |
-| Reproducible bitstream | two clean builds identical, sha256 0a6fc920…9ba4 |
+| Reproducible bitstream | two clean builds identical, sha256 eb1601dc…5cb8 |
 
 ## Layout
 
@@ -55,7 +58,7 @@ node tools/si32.js all             # counts, demos, 60 random programs, speed (N
 eval "$(scripts/setup-tools.sh)"   # pinned OSS CAD Suite, RISC-V GCC, riscv-tests, sky130 lib
 make lint lockstep riscv-tests fpga-sim
 make traps-test oracle dmr-test fpga-post-synth-sim
-make fpga repro sky130 sta equiv
+make fpga repro sky130 sta equiv formal
 npm ci && npx playwright install chromium && node tests/web/pages.test.js
 ```
 
