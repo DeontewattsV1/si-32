@@ -2,3 +2,4 @@ build/
 tools-cache/
 node_modules/
 *.vcd
+hw/formal/*/
