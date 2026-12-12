@@ -11,6 +11,7 @@ const r = rng(seed);
 const progs = [];
 for (let i = 0; i < 6; i++) { const p = gen(1000 + i, 400); progs.push(makeImage(S.assemble(p.src).bytes, p)); }
 for (const id of ["hello", "fact"]) progs.push(makeImage(S.assemble(PROGRAMS.find(p => p.id === id).src).bytes));
+progs.push(makeImage(S.assemble(require("fs").readFileSync(__dirname + "/../tests/progs/traps.s", "utf8")).bytes));   // CSR/trap/misaligned/M coverage
 const nGates = new S.GateCPU(new S.Bus()).n;
 let detected = 0; const missed = [];
 for (let m = 0; m < M; m++) {

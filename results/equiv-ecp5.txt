@@ -1,11 +1,11 @@
 ======== ABC command line "dsec -v build/equiv/gold.blif build/equiv/gate_ecp5.blif"
-Warning: Constant-0 drivers added to 3149 non-driven nets in network "si32_core":
-f660.q_LUT4_B.s2[1], f660.q_LUT4_B.s2[3], f660.q_LUT4_B.s3[1], f660.q_LUT4_B.s3[3] ...
-Original miter:       Latches =  2048. Nodes =  78902.
-Sequential cleanup:   Latches =  2047. Nodes =  78863. Time =     0.01 sec
-Forward retiming:     Latches =  2122. Nodes =  78863. Time =     0.02 sec
-Latch-corr (I=  3):   Latches =  2121. Nodes =  78844. Time =    26.70 sec
-Fraiging:             Latches =  2121. Nodes =  67259. Time =     1.09 sec
-Min-reg retiming:     Latches =  2046. Nodes =  67259. Time =     0.05 sec
-K-step (K= 1,I=  3):  Latches =     0. Nodes =      0. Time =     6.36 sec
-Networks are equivalent.  Time =    34.25 sec
+Warning: Constant-0 drivers added to 1900 non-driven nets in network "si32_core":
+addr_LUT4_Z_14_D_LUT4_D_Z_LUT4_Z_C_LUT4_Z_D_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z.s3[1], addr_LUT4_Z_14_D_LUT4_D_Z_LUT4_Z_C_LUT4_Z_D_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z.s3[2], addr_LUT4_Z_14_D_LUT4_D_Z_LUT4_Z_C_LUT4_Z_D_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z.s3[3], addr_LUT4_Z_14_D_LUT4_D_Z_LUT4_Z_C_LUT4_Z_D_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z.s3[5] ...
+Original miter:       Latches =  2834. Nodes =  78820.
+Sequential cleanup:   Latches =  2833. Nodes =  78781. Time =     0.02 sec
+Forward retiming:     Latches =  2833. Nodes =  78781. Time =     0.01 sec
+Latch-corr (I=  8):   Latches =  2791. Nodes =  78315. Time =   347.60 sec
+Fraiging:             Latches =  2791. Nodes =  72021. Time =     4.85 sec
+Min-reg retiming:     Latches =  2791. Nodes =  72021. Time =     0.03 sec
+K-step (K= 1,I=  8):  Latches =     0. Nodes =      0. Time =    18.97 sec
+Networks are equivalent.  Time =   371.48 sec

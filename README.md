@@ -1,6 +1,6 @@
 # Si-32
 
-A 32-bit RISC-V processor (RV32I + `mul`) built from one primitive, the NAND gate, and
+A 32-bit RISC-V processor (RV32IM + machine-mode Zicsr, traps and counters) built from one primitive, the NAND gate, and
 simulated gate by gate in the browser. This repo turns the page into a checkable
 chip-design project: a headless CLI, a structural Verilog export of the exact netlist,
 Verilator co-simulation against the software reference, the official riscv-tests, an
@@ -14,19 +14,21 @@ them, and a reproducible build.
 This is an FPGA and standard-cell proxy, not fabricated silicon. No side-channel or
 fault-injection hardening is claimed. RAM is not built from gates.
 
-## Measured
+## Measured (2026-12-11, local CPU-only run; details in EVIDENCE.md)
 
 | | |
 |---|---|
-| NAND gates / flip-flops | 18,237 / 1,024 (79 gates drive nothing) |
-| Lockstep, JS gates vs reference | 4 demos (382,402 instructions) + 60 random programs (73,208), all pass |
-| Lockstep, Verilator netlist vs reference | 64/64 programs, 455,610 instructions |
-| riscv-tests | rv32ui 41/42 (`ma_data` fails: no misaligned access), rv32um `mul` pass |
-| ECP5-85F | 8,897 LUT slices (10.6%), 1,386 FF, 64 DP16KD; Fmax 17.36 MHz, run at 12.5 MHz |
-| sky130_fd_sc_hd | 8,231 cells, 73,273 µm² cell area (no place and route) |
-| Equivalence | exported netlist ≡ sky130 netlist ≡ ECP5 netlist (ABC `dsec`) |
-| Reproducible bitstream | two clean builds identical |
-| Node speed | ~36,000 instructions/s (gate netlist only, Node 24) |
+| NAND gates / flip-flops | 21,649 / 1,417 (431 dead gates pruned, 0 remaining) |
+| Lockstep, JS gates vs reference | 4 demos + 60 random RV32IM programs (73,066 instr), all pass |
+| Lockstep, Verilator netlist vs reference | 65/65 programs (demos, traps.s, 60 random), 455,616 instructions |
+| riscv-tests | rv32ui 42/42, rv32um 8/8 (50/50 required), rv32mi 14/16 (breakpoint and pmpaddr need debug triggers / PMP) on reference, JS gates and Verilator |
+| Unicorn (QEMU) oracle | 114/114 cases agree per instruction |
+| DMR fault detection | 300/300 single flip-flop upsets detected, 2-clock latency |
+| ECP5-85F | 7,710 TRELLIS_COMB (9%), 1,779 FF, 64 DP16KD; routed Fmax 31.52 MHz, run at 12.5 MHz |
+| ECP5 post-synthesis sim | synth_ecp5 netlist + DP16KD model in Verilator: PASS (3,643 clocks) |
+| sky130_fd_sc_hd | 11,381 cells, 92,454.92 µm² cell area, 1,416 dfrtp; pre-layout STA worst path 30.106 ns (slack +19.8 ns at 50 ns). No place and route run locally (OpenLane2 workflow is CI-ready) |
+| Equivalence | exported netlist ≡ sky130 netlist, ≡ ECP5 core netlist (ABC dsec) |
+| Reproducible bitstream | two clean builds identical, sha256 0a6fc920…9ba4 |
 
 ## Layout
 
@@ -52,7 +54,8 @@ TOOLCHAIN            pinned tool versions and sha256s; scripts/setup-tools.sh fe
 node tools/si32.js all             # counts, demos, 60 random programs, speed (Node 24, no deps)
 eval "$(scripts/setup-tools.sh)"   # pinned OSS CAD Suite, RISC-V GCC, riscv-tests, sky130 lib
 make lint lockstep riscv-tests fpga-sim
-make fpga repro sky130 equiv
+make traps-test oracle dmr-test fpga-post-synth-sim
+make fpga repro sky130 sta equiv
 npm ci && npx playwright install chromium && node tests/web/pages.test.js
 ```
 

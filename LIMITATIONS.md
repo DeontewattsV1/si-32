@@ -1,70 +1,70 @@
 # Limitations
 
-Read this before citing any number from this repository.
+Read this before citing any number from this repository. Numbers are from the
+2026-12-11 local run (EVIDENCE.md, "Hardening pass 3").
 
 ## What Si-32 is not
 
-- **Not fabricated silicon.** Nothing here has been taped out or measured on a die. The
-  sky130 numbers are a Yosys/ABC standard-cell mapping of the core with the typical-corner
-  liberty file: cell count and summed cell area only. There is no floorplan, placement,
-  clock tree, routing, parasitic extraction, static timing, DRC, LVS or power analysis.
-  Real die area would be larger (placement utilisation, power grid, I/O ring, memory macro).
-- **Not run on a board.** A ULX3S (ECP5-85F) bitstream is built and nextpnr reports timing,
-  but no one has loaded it onto hardware for this release. The FPGA wrapper is checked only
-  in Verilator simulation (RTL, not post-synthesis netlist).
-- **No side-channel or fault-injection hardening, and none is claimed.** There is no
-  masking, no coded/redundant logic (AN/residue, Berger, SEC-DED, encoded FSM), no alarm
-  path, no TRNG, no key storage. No TVLA, CPA or fault-injection campaign has been run.
-  The essay that motivated EVIDENCE.md describes those layers; this repo does not build them.
-- **RAM is not built from gates.** The core is gates plus 1,024 flip-flops (PC and x1-x31).
-  Memory, the UART, the decimal PRINT port and the CYCLES counter are behavioural models
-  (JavaScript `Bus`, Verilog `si32_soc_sim`, and FPGA block RAM in `si32_fpga_soc`).
+- **Not fabricated silicon.** Nothing has been taped out or measured on a die. The sky130
+  numbers are a Yosys/ABC standard-cell mapping of the core (typical-corner liberty) plus a
+  pre-layout OpenSTA run with no wire parasitics. There is no floorplan, placement, clock tree,
+  routing, parasitic extraction, DRC, LVS, GDSII or power analysis has been run: no prebuilt
+  OpenROAD/Magic was available locally and they were not compiled from source. A ready-to-run
+  LibreLane (OpenLane 2) config (hw/openlane/config.json) and a manual GitHub Actions workflow
+  (.github/workflows/openlane.yml) exist but have not been run, so there is no die area, DRC,
+  LVS or GDSII result yet. Real die area would be larger than the summed cell area.
+- **Not run on a board.** The ULX3S (ECP5-85F) bitstream is built and routed (nextpnr timing
+  passes at 12.5 MHz), but no one has loaded it onto hardware.
+- **Post-synthesis FPGA simulation uses a home-made block-RAM model.** Yosys' ECP5 cells_sim.v
+  has no DP16KD behaviour, so tools/mk_dp16kd_sim.py adds one (INITVAL layout, registered read).
+  With it the synth_ecp5 netlist passes in Verilator; the model itself is not vendor-verified.
+- **Fault detection, but no side-channel hardening.** `hw/rtl/si32_dmr.v` (two cores, comparator,
+  sticky alarm) detects 300/300 injected single flip-flop upsets in simulation. There is still no
+  masking, no coded logic (AN/residue, SEC-DED), no TRNG, no key storage, and no TVLA/CPA or
+  physical fault-injection (laser/EM/glitch) campaign; those need a lab and hardware.
+- **RAM is not built from gates.** Memory, UART, PRINT and CYCLES are behavioural models.
 
 ## ISA and micro-architecture
 
-- RV32I base integer instructions plus `mul` only. `mulh`, `mulhsu`, `mulhu`, `div`, `divu`,
-  `rem`, `remu` are not implemented. The gate netlist does not trap on them: with
-  funct7=1 and funct3!=0 it executes the ordinary ALU operation for that funct3 instead.
-  The reference model throws, so the lockstep check stops rather than silently agreeing.
-- No CSRs, no privilege modes, no traps or interrupts. **Any SYSTEM-opcode instruction
-  (`ecall`, `ebreak`, every `csr*`) halts the clock.** Illegal or unknown opcodes execute
-  as no-ops (no register or memory write, PC+4).
-- Misaligned loads and stores are not supported: the low address bits select byte lanes
-  within the aligned word, and anything that would cross a word boundary is wrong. The
-  official `rv32ui-p-ma_data` test therefore fails (at test 3), on all three models.
-- `fence` and `fence.i` are no-ops (there are no caches; self-modifying code works, and
-  `rv32ui-p-fence_i` passes).
-- Single-cycle: one instruction per clock with combinational instruction and data reads.
-  The FPGA wrapper needs 5 clocks per instruction because block RAM reads are registered.
-- 79 of the 18,237 NAND gates drive nothing (mostly the unused carry-outs of the
-  multiplier's adder rows). They are counted, because `buildCPU()` creates them, but
-  synthesis removes them. 18,158 gates are live.
+- RV32IM plus a minimal machine-mode Zicsr subset: mstatus (MIE, MPIE; MPP reads as 3), misa
+  (0x40001100, writes ignored), mtvec (direct mode only), mepc, mcause, mtval, mscratch,
+  mhartid/mvendorid/marchid/mimpid/mconfigptr (read-only, 0), 64-bit mcycle/minstret (+h halves,
+  writable) and read-only cycle/instret/cycleh/instreth, mie (MSIE/MTIE/MEIE storage), mip (reads 0); csrrw/csrrs/csrrc and the immediate forms; mret; ecall (cause 11),
+  ebreak (cause 3), illegal instruction (cause 2, mtval = the instruction), and misaligned
+  jump/branch target (cause 0, mtval = target). Accessing any other CSR is illegal.
+- **Halt convention:** a trap taken while mtvec = 0 stops the clock with the PC on the
+  trapping instruction (no CSR update). This keeps the demos and riscv-tests halting on ebreak.
+- **No interrupts are ever taken:** mie is stored but there is no timer, software or external
+  interrupt source (mip is 0). No U/S modes, no PMP, no debug triggers. wfi is a no-op.
+  rv32mi: 14/16 pass; breakpoint (needs tselect/tdata triggers) and pmpaddr (needs PMP) fail.
+- Misaligned loads/stores are done in hardware: an access crossing a word boundary takes two
+  bus accesses (one extra stall clock). `rv32ui-p-ma_data` passes.
+- RV32M runs in a shared sequential unit (shift-add multiply, restoring divide): every M
+  instruction takes 34 clocks. All other instructions take one clock. CYCLES (0x1F008) counts
+  retired instructions, not clocks. mcycle counts every core clock (including stall clocks),
+  minstret counts retired instructions; a CSR write wins over that clock's increment.
+- `fence`/`fence.i` are no-ops (no caches).
+- The FPGA wrapper needs 5 clocks per core clock because block RAM reads are registered.
 
 ## Verification gaps
 
-- **Common-mode risk in the oracle.** The reference model (`RefCPU`) and the gate netlist
-  (`buildCPU`) are in the same file by the same author. Lockstep agreement shows they agree,
-  not that both are right. The official riscv-tests are the independent oracle, and they
-  cover only what they cover.
-- The random programs come from this repo's own generator (`tools/randprog.js`), not the
-  one used for the original "60 programs, 28,492 instructions" claim, which was not in the
-  source files. Same count of programs, different programs and instruction total.
-- Stimulus strength is measured, not assumed: 300 single stuck-input faults injected into
-  the gate netlist, 267 detected (89%) by 8 programs. Some undetected faults may be
-  logically redundant, but this was not proven per fault.
-- Formal equivalence (ABC `dsec`) covers the exported netlist against (a) its sky130 mapping
-  and (b) a core-only `synth_ecp5` run. It does **not** cover the flattened netlist inside the
-  bitstream (core + wrapper + block RAM), and nothing covers netlist-to-bitstream
-  (no vendor equivalence, no readback). The ECP5 check relies on Yosys' own cell simulation
-  models. The sky130 check relies on Yosys' import of the liberty `function` attributes.
-- The sky130 equivalence assumes flip-flops start at 0 (the netlist's own `rst` input zeroes
-  them; real sky130 `dfxtp` cells power up unknown).
-- The web page's live lockstep compares the PC every cycle, all registers every 64 cycles,
-  and registers, all of RAM and the console at halt. The CLI and Verilator checks compare
-  PC and all registers on every instruction.
-- Reproducibility was checked by two clean builds on one machine and against the hash from
-  a GitHub Actions runner (see EVIDENCE.md). It depends on the exact pinned toolchain;
-  any other Yosys or nextpnr build may produce a different bitstream.
-- Fmax is nextpnr's estimate for one speed grade (the default, -6) and the default ECP5-85F
-  device; it treats every flip-flop path as single-cycle even though the core's flip-flops
-  are only enabled every fifth clock, so it is conservative for this wrapper.
+- **Oracle:** RefCPU and buildCPU share a file and author. Independent checks: the official
+  riscv-tests (50/50) and Unicorn (QEMU RISC-V CPU) per-instruction replay of 114/114 cases.
+  The CSR/trap program (tests/progs/traps.s) is checked against hand-derived expected output,
+  not against Unicorn; the official rv32mi suite (14/16) runs on all three models but not in
+  Unicorn (the oracle skips CSR/trap programs).
+- **Stimulus strength:** 300 single stuck-input faults, 210 detected (70.0%) by 9 programs.
+  Undetected faults were not proven redundant.
+- **Formal equivalence:** ABC dsec of the exported netlist vs its sky130 mapping (with dfrtp
+  reset flops, after Yosys async2sync on both sides) is proven, and so is the exported netlist vs a core-only
+  synth_ecp5 run (Yosys ECP5 cell models). Nothing covers the flattened bitstream netlist
+  (core+wrapper+RAM) or netlist-to-bitstream.
+- **DMR test scope:** faults are single flip-flop upsets in core B, injected through a test-only
+  netlist variant (si32_core_inj). Gate-level faults inside the DMR and faults in the
+  comparator itself were not injected.
+- **Reproducibility** is two clean builds on one machine with the pinned toolchain; the new
+  hash is checked against hw/fpga/bitstream.sha256 by the CI synth job, but a passing CI run
+  for this exact commit is not part of this evidence.
+- **Timing:** nextpnr Fmax is for the default -6 speed grade; it treats core paths as single-cycle
+  although core flip-flops are enabled every fifth clock. sky130 STA is pre-layout, typical corner,
+  ideal clock, rst set as a false path.

@@ -1,8 +1,8 @@
 # Si-32 build and verification. Tools: see TOOLCHAIN and scripts/setup-tools.sh.
 SHELL := /bin/bash
-.PHONY: all node mutants verilog check-export lint sim lockstep riscv-tests fpga-sim fpga repro sky130 equiv web-test clean
+.PHONY: dmr-test traps-test oracle fpga-post-synth-sim sta all node mutants verilog check-export lint sim lockstep riscv-tests fpga-sim fpga repro sky130 equiv web-test clean
 
-all: node verilog lint lockstep riscv-tests fpga-sim fpga repro sky130 equiv
+all: node verilog lint lockstep riscv-tests traps-test oracle fpga-sim fpga-post-synth-sim fpga repro sky130 sta equiv dmr-test
 
 node:                       ## headless counts, 4 demos, 60 random programs, speed
 	@mkdir -p results
@@ -15,19 +15,20 @@ mutants:                    ## fault-injection strength of the lockstep stimulus
 verilog: hw/rtl/si32_core.v
 hw/rtl/si32_core.v: web/si32-core.js tools/export-verilog.js
 	node tools/export-verilog.js > $@
+	node tools/export-verilog.js --nff > hw/rtl/si32_nff.vh
 
 check-export:               ## the committed netlist must equal a fresh export
 	node tools/export-verilog.js | cmp - hw/rtl/si32_core.v
 
 lint: verilog
 	@mkdir -p results
-	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module si32_soc_sim hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/rtl/si32_soc_sim.v
-	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module si32_fpga_soc hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/fpga/si32_fpga_soc.v
-	-verilator --lint-only -Wall -Wno-DECLFILENAME --top-module si32_core hw/rtl/si32_cells.v hw/rtl/si32_core.v 2> results/lint-unused.txt; grep -c UNUSEDSIGNAL results/lint-unused.txt || true
+	verilator --lint-only -Ihw/rtl -Wall -Wno-SYNCASYNCNET -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module si32_soc_sim hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/rtl/si32_soc_sim.v
+	verilator --lint-only -Ihw/rtl -Wall -Wno-SYNCASYNCNET -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module si32_fpga_soc hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/fpga/si32_fpga_soc.v
+	-verilator --lint-only -Ihw/rtl -Wall -Wno-SYNCASYNCNET -Wno-DECLFILENAME --top-module si32_core hw/rtl/si32_cells.v hw/rtl/si32_core.v 2> results/lint-unused.txt; grep -c UNUSEDSIGNAL results/lint-unused.txt || true
 	@echo "lint OK (UNUSEDSIGNAL list for dead gates in results/lint-unused.txt)"
 
 build/obj_sim/si32_sim: hw/rtl/si32_core.v hw/rtl/si32_cells.v hw/rtl/si32_soc_sim.v hw/sim/tb.cpp
-	verilator --cc --exe --build -O3 -j 8 --x-assign 0 --x-initial 0 -Wno-UNUSEDSIGNAL -Wno-UNOPTPUBLIC \
+	verilator --cc --exe --build -O3 -j 8 --x-assign 0 --x-initial 0 -Wno-UNUSEDSIGNAL -Wno-UNOPTPUBLIC -Ihw/rtl \
 	  --Mdir build/obj_sim --top-module si32_soc_sim hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/rtl/si32_soc_sim.v hw/sim/tb.cpp -o si32_sim > build/verilate.log
 sim: build/obj_sim/si32_sim
 
@@ -36,6 +37,7 @@ lockstep: sim
 
 riscv-tests: sim
 	tests/riscv/build.sh
+	tests/riscv/build-mi.sh
 	node tests/riscv/run.js | tee results/riscv-tests.txt
 
 fpga-sim: verilog
@@ -71,3 +73,23 @@ web-test:
 
 clean:
 	rm -rf build
+
+oracle: lockstep riscv-tests  ## independent oracle: Unicorn (QEMU RISC-V CPU) replays every case
+	tools-cache/pyenv/bin/python tools/oracle_unicorn.py build/cases | tee results/oracle-unicorn.txt | tail -1
+
+fpga-post-synth-sim: verilog  ## gate-level sim of the synth_ecp5 netlist with Yosys ECP5 cell models
+	tests/fpga-post-synth-sim.sh
+
+sta: sky130                 ## OpenSTA pre-layout timing of the sky130 netlist (apt package opensta)
+	sta -no_splash hw/synth/sta-sky130.tcl > results/sta-sky130.txt 2>&1
+	@grep -E "slack|^wns|^tns" results/sta-sky130.txt
+
+traps-test:                 ## CSR/trap/misaligned directed program: gates vs reference vs hand-written expected output
+	node tools/traps-test.js | tee results/traps-test.txt
+
+dmr-test: verilog           ## DMR wrapper: fault-free run + single flip-flop upsets injected into core B
+	node tools/export-verilog.js --inject > build/si32_core_inj.v
+	verilator --cc --exe --build -O2 -j 8 -Ihw/rtl -Wno-UNUSEDSIGNAL -Wno-UNOPTPUBLIC -DSI32_DMR -DSI32_DMR_INJECT --Mdir build/obj_dmr --top-module si32_soc_sim \
+	  hw/rtl/si32_cells.v hw/rtl/si32_core.v build/si32_core_inj.v hw/rtl/si32_dmr.v hw/rtl/si32_soc_sim.v hw/sim/tb_dmr.cpp -o tb_dmr > build/verilate-dmr.log
+	node tools/mkcase.js demo:fact build/cases > /dev/null
+	set -o pipefail; build/obj_dmr/tb_dmr 300 $$(sed -n "s/.define SI32_NFF //p" hw/rtl/si32_nff.vh) +MEM=build/cases/demo-fact.hex | tee results/dmr-test.txt

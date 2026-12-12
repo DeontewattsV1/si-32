@@ -12,7 +12,7 @@ for prog in hello tests/progs/print.s; do
     const fs=require("fs"),{run,makeImage,S}=require("./tools/lockstep.js"),{PROGRAMS}=require("./web/programs.js");
     const p=PROGRAMS.find(x=>x.id===process.argv[1]); const src=p?p.src:fs.readFileSync(process.argv[1],"utf8");
     fs.writeFileSync(process.argv[2], run(makeImage(S.assemble(src).bytes)).out);' "$prog" "$d/ref.out"
-  verilator --cc --exe --build -O2 -j 4 -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -GCLK_HZ=8 -GBAUD=1 \
+  verilator --cc --exe --build -O2 -j 4 -Wall -Wno-SYNCASYNCNET -Ihw/rtl -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -GCLK_HZ=8 -GBAUD=1 \
     -GINIT="\"$d/prog.hex32\"" --Mdir "$d/obj" --top-module si32_fpga_soc \
     hw/rtl/si32_cells.v hw/rtl/si32_core.v hw/fpga/si32_fpga_soc.v hw/sim/tb_fpga.cpp -o tb_fpga > "$d/verilate.log" 2>&1
   "$d/obj/tb_fpga" > "$d/uart.out" 2> "$d/tb.log"

@@ -6,13 +6,19 @@
 //   0x1F004 PRINT (word store prints a signed decimal)
 //   0x1F008 CYCLES (load returns the instruction count)
 // Stores at or above 0x1F000 do not reach RAM, as in the JS model.
+`include "si32_nff.vh"
 `default_nettype none
 module si32_soc_sim (
   input  wire clk,
   input  wire rst,
   output wire halt,
   output wire [31:0] pc,
-  output wire [1023:0] state,
+  output wire [`SI32_NFF-1:0] state,
+  output wire stall,
+  output wire alarm,      // DMR build only (SI32_DMR); 0 otherwise
+`ifdef SI32_DMR
+  input  wire [`SI32_NFF-1:0] flip,   // fault injection into DMR core B (test only)
+`endif
   output reg  [31:0] cycles
 );
   localparam SIZE = 32'h20000;
@@ -40,13 +46,19 @@ module si32_soc_sim (
   endfunction
   assign instr = rd32(pc);
   assign rdata = re ? rd32(addr) : 32'h0;
+`ifdef SI32_DMR
+  si32_dmr core (.clk(clk), .rst(rst), .ce(1'b1), .instr(instr), .mem_rdata(rdata),
+                  .pc(pc), .addr(addr), .wdata(wdata), .mask(mask), .we(we), .re(re), .halt(halt), .stall(stall), .state(state), .flip(flip), .alarm(alarm));
+`else
+  assign alarm = 1'b0;
   si32_core core (.clk(clk), .rst(rst), .ce(1'b1), .instr(instr), .mem_rdata(rdata),
-                  .pc(pc), .addr(addr), .wdata(wdata), .mask(mask), .we(we), .re(re), .halt(halt), .state(state));
+                  .pc(pc), .addr(addr), .wdata(wdata), .mask(mask), .we(we), .re(re), .halt(halt), .stall(stall), .state(state));
+`endif
   wire [31:0] wa = {addr[31:2], 2'b00};
   always @(posedge clk) begin
     if (rst) cycles <= 0;
     else begin
-      cycles <= cycles + 1;
+      if (!stall) cycles <= cycles + 1;   // CYCLES = retired instructions
       if (we) begin
         if (wa == 32'h1F000) begin
           if (mask[0]) $write("%c", wdata[7:0]);

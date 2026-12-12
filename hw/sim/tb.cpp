@@ -29,9 +29,11 @@ int main(int argc, char **argv) {
   top->clk = 0; top->rst = 1; top->eval(); top->clk = 1; top->eval(); top->clk = 0; top->rst = 0; top->eval();
   size_t n = 0; int bad = 0;
   auto t0 = std::chrono::steady_clock::now();
-  while (n < maxc) {
-    int halting = top->halt;
-    top->clk = 1; top->eval(); top->clk = 0; top->eval();
+  size_t clocks = 0;
+  while (n < maxc && clocks < 40 * maxc + 100) {
+    int halting = top->halt, stalled = top->stall;
+    top->clk = 1; top->eval(); top->clk = 0; top->eval(); clocks++;
+    if (stalled) continue;            // this clock did not retire an instruction
     uint32_t x[32] = {0};
     for (int r = 1; r < 32; r++) x[r] = top->state[r];
     uint32_t pc = top->state[0];

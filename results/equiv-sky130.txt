@@ -1,9 +1,9 @@
 ======== ABC command line "dsec -v build/equiv/gold.blif build/equiv/gate_sky130.blif"
-Original miter:       Latches =  2047. Nodes =  49210.
-Sequential cleanup:   Latches =  2047. Nodes =  49210. Time =     0.00 sec
-Forward retiming:     Latches =  2153. Nodes =  49210. Time =     0.01 sec
-Latch-corr (I=  4):   Latches =  2152. Nodes =  49191. Time =    24.13 sec
-Fraiging:             Latches =  2152. Nodes =  48633. Time =     0.19 sec
-Min-reg retiming:     Latches =  2046. Nodes =  48633. Time =     0.04 sec
-K-step (K= 1,I=  3):  Latches =     0. Nodes =      0. Time =     3.91 sec
-Networks are equivalent.  Time =    28.29 sec
+Original miter:       Latches =  2833. Nodes =  60285.
+Sequential cleanup:   Latches =  2833. Nodes =  60285. Time =     0.01 sec
+Forward retiming:     Latches =  2833. Nodes =  60285. Time =     0.02 sec
+Latch-corr (I=  8):   Latches =  2791. Nodes =  59859. Time =   311.45 sec
+Fraiging:             Latches =  2791. Nodes =  57628. Time =     3.76 sec
+Min-reg retiming:     Latches =  2791. Nodes =  57628. Time =     0.03 sec
+K-step (K= 1,I=  8):  Latches =     0. Nodes =      0. Time =     9.99 sec
+Networks are equivalent.  Time =   325.26 sec

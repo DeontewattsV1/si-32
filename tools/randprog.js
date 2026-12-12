@@ -1,5 +1,5 @@
 "use strict";
-// Seeded random RV32I+MUL program generator. Output is assembly text for the
+// Seeded random RV32IM program generator. Output is assembly text for the
 // Si-32 assembler, so the assembler is exercised too. Programs always halt:
 // branches/jumps only go forward, loops are counted by a reserved register.
 function rng(seed) {
@@ -12,7 +12,7 @@ function gen(seed, n = 400) {
   const r = rng(seed), ri = k => Math.floor(r() * k), pick = a => a[ri(a.length)];
   const free = []; for (let i = 1; i < 32; i++) if (i !== 8 && i !== LOOP) free.push(i);
   const rd = () => pick(free), rs = () => ri(32);
-  const R = ["add", "sub", "sll", "slt", "sltu", "xor", "srl", "sra", "or", "and", "mul"];
+  const R = ["add", "sub", "sll", "slt", "sltu", "xor", "srl", "sra", "or", "and", "mul", "mulh", "mulhsu", "mulhu", "div", "divu", "rem", "remu"];
   const I = ["addi", "slti", "sltiu", "xori", "ori", "andi"];
   const SH = ["slli", "srli", "srai"];
   const BR = ["beq", "bne", "blt", "bge", "bltu", "bgeu"];

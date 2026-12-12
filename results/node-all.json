@@ -1,29 +1,35 @@
 {
   "stats": {
-    "nand2": 18237,
-    "dff": 1024,
+    "nand2": 21649,
+    "deadGatesPruned": 431,
+    "deadGatesRemaining": 0,
+    "dff": 1417,
     "inputs": 64,
-    "nets": 19327,
-    "buildMs": 17,
+    "nets": 23132,
+    "buildMs": 21,
     "gatesPerBlock": {
-      "Instruction decoder": 97,
-      "Immediate generator": 224,
-      "Register file": 8991,
+      "Instruction decoder": 485,
+      "Immediate generator": 222,
+      "Register file": 8974,
       "ALU operand select": 258,
       "Adder & comparator": 519,
       "Barrel shifter": 655,
       "Logic unit": 219,
-      "Multiplier": 5395,
-      "ALU result mux": 612,
-      "Load/store unit": 331,
-      "PC & branch unit": 734,
-      "Writeback": 202
+      "ALU result mux": 516,
+      "Multiply/divide unit": 3941,
+      "Load/store unit": 987,
+      "CSR file": 3357,
+      "PC & branch unit": 1216,
+      "Writeback": 300
     },
     "ffPerBlock": {
       "Program counter": 32,
-      "Register file": 992
+      "Register file": 992,
+      "Multiply/divide unit": 71,
+      "Load/store unit": 33,
+      "CSR file": 289
     },
-    "transistorEstimate": 97524
+    "transistorEstimate": 120604
   },
   "demos": [
     {
@@ -31,7 +37,7 @@
       "instructions": 495,
       "halted": true,
       "lockstep": "PASS",
-      "ms": 18,
+      "ms": 22,
       "out": "Hello from a CPU made of NAND gates.\nFibonacci: 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 \n",
       "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
     },
@@ -40,7 +46,7 @@
       "instructions": 13036,
       "halted": true,
       "lockstep": "PASS",
-      "ms": 345,
+      "ms": 438,
       "out": "2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97 101 103 107 109 113 127 131 137 139 149 151 157 163 167 173 179 181 191 193 197 199 211 223 227 229 233 239 241 251 257 263 269 271 277 281 283 293 307 311 313 317 331 337 347 349 353 359 367 373 379 383 389 397 401 409 419 421 431 433 439 443 449 457 461 463 467 479 487 491 499 503 509 521 523 541 547 557 563 569 571 577 587 593 599 601 607 613 617 619 631 641 643 647 653 659 661 673 677 683 691 701 709 719 727 733 739 743 751 757 761 769 773 787 797 809 811 821 823 827 829 839 853 857 859 863 877 881 883 887 907 911 919 929 937 941 947 953 967 971 977 983 991 997 \nPrimes below 1000: 168\n",
       "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
     },
@@ -49,7 +55,7 @@
       "instructions": 401,
       "halted": true,
       "lockstep": "PASS",
-      "ms": 15,
+      "ms": 28,
       "out": "1! = 1\n2! = 2\n3! = 6\n4! = 24\n5! = 120\n6! = 720\n7! = 5040\n8! = 40320\n9! = 362880\n10! = 3628800\n11! = 39916800\n12! = 479001600\n",
       "framebufferSha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
     },
@@ -58,7 +64,7 @@
       "instructions": 368470,
       "halted": true,
       "lockstep": "PASS",
-      "ms": 10379,
+      "ms": 97121,
       "out": "",
       "framebufferSha256": "818254d776b491b10cc4fadaa4dbde33bee67655b09d9c99b92710e906c508f0"
     }
@@ -66,353 +72,353 @@
   "random": {
     "programs": 60,
     "passed": 60,
-    "totalInstructions": 73208,
+    "totalInstructions": 73066,
     "results": [
       {
         "seed": 1,
-        "instructions": 848,
+        "instructions": 846,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 2,
-        "instructions": 1515,
+        "instructions": 1525,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 3,
-        "instructions": 1387,
+        "instructions": 1396,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 4,
-        "instructions": 1204,
+        "instructions": 1215,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 5,
-        "instructions": 1527,
+        "instructions": 1536,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 6,
-        "instructions": 1430,
+        "instructions": 1420,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 7,
-        "instructions": 1096,
+        "instructions": 1070,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 8,
-        "instructions": 881,
+        "instructions": 854,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 9,
-        "instructions": 1581,
+        "instructions": 1609,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 10,
-        "instructions": 827,
+        "instructions": 821,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 11,
-        "instructions": 1213,
+        "instructions": 1221,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 12,
-        "instructions": 1071,
+        "instructions": 1076,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 13,
-        "instructions": 904,
+        "instructions": 896,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 14,
-        "instructions": 1177,
+        "instructions": 1150,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 15,
-        "instructions": 1044,
+        "instructions": 1036,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 16,
-        "instructions": 1393,
+        "instructions": 1400,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 17,
-        "instructions": 1204,
+        "instructions": 1255,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 18,
-        "instructions": 1555,
+        "instructions": 1584,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 19,
-        "instructions": 1358,
+        "instructions": 1296,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 20,
-        "instructions": 1034,
+        "instructions": 1005,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 21,
-        "instructions": 1197,
+        "instructions": 1183,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 22,
-        "instructions": 1384,
+        "instructions": 1379,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 23,
-        "instructions": 1433,
+        "instructions": 1438,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 24,
-        "instructions": 1016,
+        "instructions": 994,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 25,
-        "instructions": 1454,
+        "instructions": 1435,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 26,
-        "instructions": 1659,
+        "instructions": 1653,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 27,
-        "instructions": 1090,
+        "instructions": 1072,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 28,
-        "instructions": 1289,
+        "instructions": 1224,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 29,
-        "instructions": 1222,
+        "instructions": 1235,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 30,
-        "instructions": 1000,
+        "instructions": 948,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 31,
-        "instructions": 1064,
+        "instructions": 1063,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 32,
-        "instructions": 1331,
+        "instructions": 1337,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 33,
-        "instructions": 1088,
+        "instructions": 1089,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 34,
-        "instructions": 1368,
+        "instructions": 1400,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 35,
-        "instructions": 1278,
+        "instructions": 1260,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 36,
-        "instructions": 1187,
+        "instructions": 1198,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 37,
-        "instructions": 1156,
+        "instructions": 1148,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 38,
-        "instructions": 1670,
+        "instructions": 1703,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 39,
-        "instructions": 1144,
+        "instructions": 1140,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 40,
-        "instructions": 1495,
+        "instructions": 1515,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 41,
-        "instructions": 926,
+        "instructions": 922,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 42,
-        "instructions": 1134,
+        "instructions": 1132,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 43,
-        "instructions": 1284,
+        "instructions": 1257,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 44,
-        "instructions": 784,
+        "instructions": 798,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 45,
-        "instructions": 1223,
+        "instructions": 1236,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 46,
-        "instructions": 1367,
+        "instructions": 1413,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 47,
-        "instructions": 1426,
+        "instructions": 1485,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 48,
-        "instructions": 1046,
-        "halted": true,
-        "lockstep": "PASS"
-      },
-      {
-        "seed": 49,
-        "instructions": 1200,
-        "halted": true,
-        "lockstep": "PASS"
-      },
-      {
-        "seed": 50,
-        "instructions": 931,
-        "halted": true,
-        "lockstep": "PASS"
-      },
-      {
-        "seed": 51,
-        "instructions": 1253,
-        "halted": true,
-        "lockstep": "PASS"
-      },
-      {
-        "seed": 52,
-        "instructions": 1548,
-        "halted": true,
-        "lockstep": "PASS"
-      },
-      {
-        "seed": 53,
         "instructions": 1054,
         "halted": true,
         "lockstep": "PASS"
       },
       {
+        "seed": 49,
+        "instructions": 1199,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 50,
+        "instructions": 923,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 51,
+        "instructions": 1289,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 52,
+        "instructions": 1574,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
+        "seed": 53,
+        "instructions": 1052,
+        "halted": true,
+        "lockstep": "PASS"
+      },
+      {
         "seed": 54,
-        "instructions": 1353,
+        "instructions": 1337,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 55,
-        "instructions": 1353,
+        "instructions": 1371,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 56,
-        "instructions": 1211,
+        "instructions": 1150,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 57,
-        "instructions": 1099,
+        "instructions": 1125,
         "halted": true,
         "lockstep": "PASS"
       },
       {
         "seed": 58,
-        "instructions": 1307,
+        "instructions": 1213,
         "halted": true,
         "lockstep": "PASS"
       },
@@ -424,7 +430,7 @@
       },
       {
         "seed": 60,
-        "instructions": 738,
+        "instructions": 714,
         "halted": true,
         "lockstep": "PASS"
       }
@@ -433,9 +439,9 @@
   "bench": {
     "program": "mandel",
     "instructions": 368470,
-    "seconds": 10.156,
-    "instrPerSec": 36281,
-    "gateEvalsPerSec": 661658184,
+    "seconds": 89.421,
+    "instrPerSec": 4121,
+    "gateEvalsPerSec": 89207449,
     "node": "v24.22.1"
   }
 }

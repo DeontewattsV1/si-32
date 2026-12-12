@@ -7,6 +7,7 @@
 // RAM: 128 KiB (32K x 32, byte-writable) = the same map as web/si32-core.js.
 // UART byte port 0x1F000 and decimal PRINT port 0x1F004 go out on a serial
 // TX line; the core stalls in F4 while the transmitter is busy.
+`include "si32_nff.vh"
 `default_nettype none
 module si32_fpga_soc #(
   parameter CLK_HZ = 25000000,
@@ -29,11 +30,12 @@ module si32_fpga_soc #(
   wire [31:0] pc, addr, wdata;
   wire [3:0]  mask;
   wire        we, re, halt;
-  wire [1023:0] state_unused;
+  wire [`SI32_NFF-1:0] state_unused;
+  wire        stall;
   wire        commit;
 
   si32_core core (.clk(clk), .rst(rst), .ce(commit), .instr(instr_r), .mem_rdata(rdata_r),
-                  .pc(pc), .addr(addr), .wdata(wdata), .mask(mask), .we(we), .re(re), .halt(halt),
+                  .pc(pc), .addr(addr), .wdata(wdata), .mask(mask), .we(we), .re(re), .halt(halt), .stall(stall),
                   .state(state_unused));
 
   // ---- block RAM: one port, registered read, byte-enable write ----
@@ -100,7 +102,7 @@ module si32_fpga_soc #(
         3'd2: begin addr_l <= addr; ph <= 3'd3; end
         3'd3: begin rdata_r <= re ? fixup(addr_l, q) : 32'h0; ph <= 3'd4; end
         default: if (commit) begin
-          cycles <= cycles + 1;
+          if (!stall) cycles <= cycles + 1;
           if (halt) halt_r <= 1'b1;
           if (is_uart) begin tx_byte <= ubyte; tx_go <= 1'b1; end
           if (is_print) begin

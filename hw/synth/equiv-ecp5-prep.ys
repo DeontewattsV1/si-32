@@ -10,5 +10,5 @@ read_verilog -lib +/ecp5/cells_bb.v
 read_verilog -overwrite +/ecp5/cells_sim.v
 read_verilog build/equiv/si32_core_ecp5.v
 hierarchy -top si32_core
-proc; flatten; opt -fast; techmap; dffunmap; opt_clean
+proc; flatten; opt -fast; techmap; async2sync; dffunmap; opt_clean
 write_blif build/equiv/gate_ecp5.blif

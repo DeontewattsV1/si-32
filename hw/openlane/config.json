@@ -1,0 +1,17 @@
+{
+  "DESIGN_NAME": "si32_core",
+  "VERILOG_FILES": [
+    "dir::../rtl/si32_cells.v",
+    "dir::../rtl/si32_core.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 50,
+  "FP_CORE_UTIL": 40,
+  "PL_TARGET_DENSITY_PCT": 50,
+  "SYNTH_STRATEGY": "AREA 0",
+  "RUN_LINTER": false,
+  "meta": {
+    "version": 2,
+    "flow": "Classic"
+  }
+}

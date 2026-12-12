@@ -14,6 +14,7 @@ const [kind, arg] = spec.split(":");
 let img, name;
 if (kind === "demo") { const p = PROGRAMS.find(x => x.id === arg); img = makeImage(S.assemble(p.src).bytes); name = "demo-" + arg; }
 else if (kind === "random") { const p = gen(+arg, 400), a = S.assemble(p.src); img = makeImage(a.bytes, p); name = "random-" + arg; }
+else if (kind === "asm") { img = makeImage(S.assemble(fs.readFileSync(arg, "utf8")).bytes); name = "asm-" + path.basename(arg, ".s"); }
 else if (kind === "bin") { img = makeImage(fs.readFileSync(arg)); name = path.basename(arg, ".bin"); }
 else throw new Error("bad case " + spec);
 fs.mkdirSync(outdir, { recursive: true });

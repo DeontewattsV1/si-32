@@ -1,87 +1,87 @@
 {
   "mutants": 300,
-  "detected": 267,
-  "rate": 0.89,
-  "programsPerMutant": 8,
+  "detected": 210,
+  "rate": 0.7,
+  "programsPerMutant": 9,
   "missedSample": [
     {
-      "gate": 9509,
+      "gate": 253,
       "side": "A"
     },
     {
-      "gate": 10090,
+      "gate": 16541,
       "side": "B"
     },
     {
-      "gate": 10098,
+      "gate": 13517,
       "side": "B"
     },
     {
-      "gate": 7756,
+      "gate": 17917,
       "side": "A"
     },
     {
-      "gate": 11838,
+      "gate": 15225,
       "side": "B"
     },
     {
-      "gate": 11853,
-      "side": "B"
-    },
-    {
-      "gate": 14510,
-      "side": "B"
-    },
-    {
-      "gate": 3286,
+      "gate": 7290,
       "side": "A"
     },
     {
-      "gate": 14435,
+      "gate": 14185,
       "side": "B"
     },
     {
-      "gate": 14558,
+      "gate": 14053,
+      "side": "B"
+    },
+    {
+      "gate": 12864,
+      "side": "B"
+    },
+    {
+      "gate": 17720,
       "side": "A"
     },
     {
-      "gate": 14127,
+      "gate": 16354,
+      "side": "B"
+    },
+    {
+      "gate": 201,
       "side": "A"
     },
     {
-      "gate": 10836,
+      "gate": 13651,
       "side": "A"
     },
     {
-      "gate": 10054,
+      "gate": 15519,
       "side": "B"
     },
     {
-      "gate": 14478,
+      "gate": 14071,
       "side": "B"
     },
     {
-      "gate": 14393,
+      "gate": 13517,
       "side": "B"
     },
     {
-      "gate": 3320,
+      "gate": 10974,
       "side": "B"
     },
     {
-      "gate": 16055,
-      "side": "A"
-    },
-    {
-      "gate": 16786,
-      "side": "A"
-    },
-    {
-      "gate": 6338,
+      "gate": 14254,
       "side": "B"
     },
     {
-      "gate": 14107,
+      "gate": 13190,
+      "side": "B"
+    },
+    {
+      "gate": 17225,
       "side": "B"
     }
   ]

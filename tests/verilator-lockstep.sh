@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 SIM=build/obj_sim/si32_sim; OUT=build/cases; LOG=results/verilator-lockstep.log
 mkdir -p "$OUT" results; : > "$LOG"
-cases="demo:hello demo:primes demo:fact demo:mandel"
+cases="demo:hello demo:primes demo:fact demo:mandel asm:tests/progs/traps.s"
 for s in $(seq 1 60); do cases="$cases random:$s"; done
 pass=0; fail=0; steps=0
 for c in $cases; do

@@ -1,0 +1,35 @@
+name: OpenLane2 sky130 RTL-to-GDSII (CI-ready, manual)
+# Full physical flow (floorplan, place, CTS, route, Magic DRC, KLayout DRC, Netgen LVS, GDSII)
+# for the Si-32 core on sky130A via LibreLane (OpenLane 2 successor) in its official container.
+# Not run locally (no prebuilt OpenROAD/Magic on the dev box); results appear as an artifact.
+on:
+  workflow_dispatch:
+jobs:
+  gds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Export Verilog from the gate netlist
+        run: node tools/export-verilog.js --nff > /dev/null || make verilog
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install LibreLane
+        run: pip install librelane
+      - name: Run RTL-to-GDSII (dockerized; PDK fetched by ciel)
+        run: librelane --dockerized --run-tag ci hw/openlane/config.json
+      - name: Summarise area / DRC / LVS
+        if: always()
+        run: |
+          f=$(ls hw/openlane/runs/ci/final/metrics.json 2>/dev/null) && python3 -c "import json,sys;m=json.load(open('$f'));[print(k,m[k]) for k in sorted(m) if any(s in k for s in ('die__area','core__area','drc_errors','lvs__','timing__setup__ws','power__total'))]" || echo "no metrics"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: si32-openlane-run
+          path: |
+            hw/openlane/runs/ci/final/gds
+            hw/openlane/runs/ci/final/metrics.json
+            hw/openlane/runs/ci/final/*/*.rpt
+          if-no-files-found: warn

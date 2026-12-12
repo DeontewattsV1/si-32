@@ -71,3 +71,60 @@ Filled in from the CI run that built the release; see the release notes.
 - An independent reference model (Spike, Sail) in the lockstep: removes the common-mode risk.
 - Board runs with the serial log captured, and the bitstream digest bound into that log.
 - Everything in the original essay about coded logic, alarms, TVLA and CPA: not started.
+
+## Hardening pass 3, 2026-12-11 (local, CPU-only; current)
+
+Adds 64-bit mcycle/minstret (+ read-only cycle/instret aliases), mie/mip, read-only ID CSRs, the
+official rv32mi suite, and a passing ECP5 post-synthesis simulation. Every hardware number was
+re-measured on the new core.
+
+| Check | Result | Artifact |
+|---|---|---|
+| Gate netlist | 21,649 NAND2, 0 dead (431 pruned), 1,417 DFF; ~120,604 transistors (estimate) | results/node-all.json |
+| `node tools/si32.js all` | 4/4 demos PASS, 60/60 random programs PASS (73,066 instr); mandel bench 4,121 instr/s (measured while other jobs loaded the CPU) | results/node-all.json |
+| `make lint` | clean; 0 UNUSEDSIGNAL | results/lint-unused.txt |
+| `make traps-test` | lockstep PASS, console = hand-derived expected output | results/traps-test.txt |
+| `make riscv-tests` | rv32ui 42/42 + rv32um 8/8 = **50/50** on RefCPU, JS gates, Verilator; rv32mi **14/16** on all three (FAIL: breakpoint, pmpaddr) | results/riscv-tests.txt |
+| `make lockstep` | 65/65 PASS, 455,616 instructions | results/verilator-lockstep.log |
+| `make oracle` (Unicorn) | **114/114** (rv32mi and asm-* CSR/trap cases skipped) | results/oracle-unicorn.txt |
+| `make dmr-test` | 300/300 single-FF upsets detected (100%), latency 2 clocks, 1,417 FFs | results/dmr-test.txt |
+| `tools/mutants.js 300 7` | 210/300 stuck-input faults detected (70.0%; was 228/300 before the counter CSRs added gates the programs barely exercise) | results/mutants.json |
+| `make fpga-sim` | hello (17,003 clocks) and print (3,643 clocks) PASS | results/fpga-sim.log |
+| `make fpga-post-synth-sim` | **PASS**: synth_ecp5 netlist (80 CCU2C, 64 DP16KD, 7,234 LUT4, 1,771 TRELLIS_FF) + behavioural DP16KD (tools/mk_dp16kd_sim.py) in Verilator, print program, 3,643 clocks | results/fpga-post-synth-sim.log |
+| `make fpga` | routed Fmax 31.52 MHz, PASS at 12.50 MHz; TRELLIS_COMB 7,710/83,640 (9%), TRELLIS_FF 1,779, DP16KD 64/208 | results/nextpnr-report.json |
+| `make repro` | two clean builds identical; si32_ulx3s.bit sha256 0a6fc9200ed09b9b19cb2219da73e2271007d0f059f3de22acd31cc181ca9ba4 | results/repro-local.txt, hw/fpga/bitstream.sha256 |
+| `make sky130` | 11,381 cells, 92,454.92 um^2 summed cell area (38.33% sequential), 1,416 dfrtp_1 | results/sky130-area.txt |
+| `make sta` | worst path 30.106 ns (instr[21] -> FF), slack +19.800 ns at 50 ns | results/sta-sky130.txt |
+| `make equiv` sky130 | ABC dsec: Networks are equivalent (325.26 s) | results/equiv-sky130.txt |
+| `make equiv` ECP5 core | ABC dsec: Networks are equivalent (371.48 s) | results/equiv-ecp5.txt |
+| Physical design | not run locally; hw/openlane/config.json + .github/workflows/openlane.yml (manual dispatch) are CI-ready | - |
+
+## Hardening pass 2, 2026-12-11 (superseded by pass 3)
+
+Core: RV32IM + minimal M-mode Zicsr/traps, two-access misaligned load/store, sequential
+34-clock RV32M unit, asynchronous-reset flip-flops. All numbers measured on this box with the
+pinned toolchain (TOOLCHAIN) plus Debian `opensta` and `unicorn` 2.1.4 (pip, tools-cache/pyenv).
+
+| Check | Result | Artifact |
+|---|---|---|
+| Gate netlist | 19,744 NAND2, 0 dead (288 pruned by Circuit.compact()), 1,286 DFF | results/node-all.json |
+| `node tools/si32.js all` | 4/4 demos PASS, 60/60 random RV32IM programs PASS (73,066 instr); mandel bench 4,387 instr/s (M ops take 34 clocks) | results/node-all.json |
+| `make lint` | clean; 0 UNUSEDSIGNAL on si32_core with -Wall | results/lint-unused.txt |
+| `make traps-test` | CSR/ecall/ebreak/illegal/mret/misaligned/div program: 148 instr, 217 clocks, lockstep PASS, console = hand-derived expected output | results/traps-test.txt |
+| `make riscv-tests` | **50/50** on RefCPU, JS gates and Verilator (incl. rv32ui-p-ma_data and all 8 rv32um) | results/riscv-tests.txt |
+| `make lockstep` | 65/65 PASS (4 demos, traps.s, 60 random), 455,616 instructions | results/verilator-lockstep.log |
+| `make oracle` (Unicorn = QEMU RISC-V TCG) | **114/114** cases agree per instruction + final RAM (469,776 instr) | results/oracle-unicorn.txt |
+| `make dmr-test` | fault-free run: halted, alarm 0; 300 single-FF upsets in core B: 300 detected (100%), latency 2 clocks | results/dmr-test.txt |
+| `tools/mutants.js 300 7` | 228/300 stuck-input faults detected (76.0%), 9 programs incl. traps.s | results/mutants.json |
+| `make fpga-sim` (RTL wrapper) | hello and print PASS | results/fpga-sim.log |
+| `make fpga-post-synth-sim` | **FAIL**: post-synth ECP5 netlist halts after 5 clocks in Verilator (bad instruction word from simulated DP16KD); iverilog run gave no output in 6 min 40 s | results/fpga-post-synth-sim.log |
+| `make fpga` (ULX3S, 12.5 MHz PLL clock restored, 115200 baud) | routed Fmax 31.56 MHz, PASS at 12.50 MHz; TRELLIS_COMB 7,948/83,640 (9%), DP16KD 64/208 (30%) | build/fpga/nextpnr.log |
+| `make repro` | two clean builds identical; si32_ulx3s.bit sha256 3975ba9a2b91861f183644a5c7d946e3af1db96ce5869228e8a7c0c87f8f299f (hw/fpga/bitstream.sha256) | build/repro-*.sha |
+| `make sky130` | 9,423 cells, 87,024.71 um^2 summed cell area (36.98% sequential); 1,286 x sky130_fd_sc_hd__dfrtp_1 (resettable), 0 dfxtp | build/sky130/sky130-area.txt |
+| `make sta` (OpenSTA, pre-layout, tt, no parasitics, rst false path) | worst path 31.055 ns (instr[20] -> FF); slack +18.822 ns at 50 ns; was 211.409 ns with the combinational divider | results/sta-sky130.txt |
+| `make equiv` sky130 | ABC dsec: Networks are equivalent (381.6 s) | results/equiv-sky130.txt |
+| `make equiv` ECP5 core | ABC dsec: Networks are equivalent (401.75 s) | results/equiv-ecp5.txt |
+
+Earlier pass (RV32IM with combinational divider): its ECP5 dsec never finished; superseded by this run.
+Not verifiable without hardware or unavailable tools: tapeout, ULX3S board run, physical
+side-channel/fault-injection measurements, placement/routing/DRC/LVS (OpenROAD/Magic).

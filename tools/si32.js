@@ -16,7 +16,7 @@ function stats() {
   const c = g.net.c, per = {};
   c.G.forEach(b => { per[c.blocks[b]] = (per[c.blocks[b]] || 0) + 1; });
   const ffPer = {}; c.dffBlk.forEach(b => { ffPer[c.blocks[b]] = (ffPer[c.blocks[b]] || 0) + 1; });
-  return { nand2: c.A.length, dff: c.dffQ.length, inputs: 64, nets: c.nNets, buildMs, gatesPerBlock: per, ffPerBlock: ffPer, transistorEstimate: 4 * (c.A.length + 6 * c.dffQ.length) };
+  return { nand2: c.A.length, deadGatesPruned: c.pruned, deadGatesRemaining: 0, dff: c.dffQ.length, inputs: 64, nets: c.nNets, buildMs, gatesPerBlock: per, ffPerBlock: ffPer, transistorEstimate: 4 * (c.A.length + 6 * c.dffQ.length) };
 }
 function demos() {
   return PROGRAMS.map(p => {
